@@ -1,0 +1,43 @@
+VIA_TEXTO — KIT PORTÁTIL DE PENDRIVE (APRESENTAÇÃO & ESTÚDIO 100% OFFLINE)
+=========================================================================
+
+Esta pasta contém o Via_texto completo pronto para rodar direto de um
+pendrive ou pasta no computador, SEM INTERNET e SEM INSTALAR NADA.
+
+COMO USAR NO PENDRIVE:
+1. Descompacte o arquivo .zip e copie a pasta "Via_texto_Offline" para o seu pendrive.
+2. No computador da apresentação (mesmo sem Wi-Fi):
+
+   WINDOWS (10 / 11):
+   - Para abrir DIRETO na Apresentação (10 slides 16:9):
+     dê duplo clique em  "apresentacao-windows.bat"
+   - Para abrir DIRETO na Sala de Roteiros (Estúdio):
+     dê duplo clique em  "iniciar-windows.bat"
+
+   macOS / LINUX:
+   - Para abrir DIRETO na Apresentação:
+     execute  ./apresentacao-mac-linux.sh
+   - Para abrir DIRETO na Sala de Roteiros:
+     execute  ./iniciar-mac-linux.sh
+
+O QUE FUNCIONA 100% SEM INTERNET:
+- Apresentação comercial de 10 slides (16:9) + exportação em PDF widescreen
+- Tabela de Planos Mensais (Livre 30 dias / Roteirista R$ 25 / Pro R$ 45 / Estúdio R$ 85)
+- Termos de Uso e Política de Privacidade (LGPD)
+- Editor completo de roteiros no padrão cinema (US Letter), Cartões de Cena e
+  Inteligência de História com roteiro de demonstração pronto
+- Exportação em PDF cinematográfico, formato .FDX (padrão cinema), documento .DOCX, Fountain e JSON
+
+FUNCIONA MESMO SEM NODE.JS INSTALADO:
+- Se o computador tiver Node.js, os roteiros editados também são gravados
+  automaticamente na subpasta "./roteiros" dentro do próprio pendrive.
+- Se o computador NÃO tiver Node.js (ex.: notebook de reunião/cliente),
+  o iniciador usa automaticamente o PowerShell nativo do Windows ou o
+  Python 3 nativo do macOS/Linux — sem instalar nenhum programa!
+
+IMPORTANTE:
+- Ao iniciar esta pasta, qualquer versão offline anterior em execução é
+  encerrada automaticamente para abrir apenas a última versão (porta 4173).
+- Mantenha apenas a pasta mais recente no pendrive/computador e apague cópias antigas.
+- Mantenha a janela preta (terminal) aberta enquanto estiver apresentando.
+- Para encerrar ao final da apresentação, feche a janela preta ou aperte Ctrl+C.
