@@ -1,0 +1,1842 @@
+[
+  {
+    "textPayload": "starting build \"43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8\" using release legacy\n",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-0",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:13.413013086Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "MAIN",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:14.600899277Z"
+  },
+  {
+    "textPayload": "FETCHSOURCE",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-1",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:13.413735683Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "MAIN",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:14.600899277Z"
+  },
+  {
+    "textPayload": "From https://github.com/joescarlos02-art/Viatexto",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-2",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.007756996Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "gsutil:STDERR"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:16.595720150Z"
+  },
+  {
+    "textPayload": " * branch            391e126b3423f625b692f8e3b7185f55ea0940f3 -> FETCH_HEAD",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-3",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.007776981Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "gsutil:STDERR"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:16.595720150Z"
+  },
+  {
+    "textPayload": "HEAD is now at 391e126 chore: add AI Studio asset images",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-4",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.065978417Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "gsutil:STDOUT"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:16.595720150Z"
+  },
+  {
+    "textPayload": "GitCommit:",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-5",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.066735159Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "gsutil:STDOUT"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:16.595720150Z"
+  },
+  {
+    "textPayload": "391e126b3423f625b692f8e3b7185f55ea0940f3",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-6",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.068495404Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "gsutil:STDOUT",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:16.595720150Z"
+  },
+  {
+    "textPayload": "BUILD",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-7",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.301775004Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "MAIN",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:16.595720150Z"
+  },
+  {
+    "textPayload": "Starting Step #0 - \"Pull\"",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-8",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.878883403Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "MAIN"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:17.599846392Z"
+  },
+  {
+    "textPayload": "Step #0 - \"Pull\": Already have image (with digest): gcr.io/cloud-builders/docker",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-9",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:16.886208183Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #0 - \"Pull\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:17.599846392Z"
+  },
+  {
+    "textPayload": "Step #0 - \"Pull\": Error response from daemon: manifest for us-central1-docker.pkg.dev/gen-lang-client-0759993801/cloud-run-source-deploy/joescarlos02-art-viatexto/viatexto:latest not found: manifest unknown: Failed to fetch \"latest\"",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-10",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:18.001950183Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #0 - \"Pull\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:18.604832874Z"
+  },
+  {
+    "textPayload": "Finished Step #0 - \"Pull\"",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-11",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:18.207405104Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "MAIN"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:18.604832874Z"
+  },
+  {
+    "textPayload": "Starting Step #1 - \"Build\"",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-12",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:18.207695449Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "MAIN",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:18.604832874Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Already have image (with digest): gcr.io/cloud-builders/docker",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-13",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:18.208978706Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:18.604832874Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Sending build context to Docker daemon  18.21MB\r\r",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-14",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:18.909911744Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Step 1/8 : FROM node:20-alpine",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-15",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:18.914685957Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 20-alpine: Pulling from library/node",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-16",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.157628055Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 6a0ac1617861: Pulling fs layer",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-17",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.237460129Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 4feea04c1543: Pulling fs layer",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-18",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.237470527Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": b2cbbfe903b0: Pulling fs layer",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-19",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.237471196Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": fff4e2c1b189: Pulling fs layer",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-20",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.237471620Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": b2cbbfe903b0: Verifying Checksum",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-21",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.382913576Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": b2cbbfe903b0: Download complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-22",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.382924488Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": fff4e2c1b189: Verifying Checksum",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-23",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.410762623Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": fff4e2c1b189: Download complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-24",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.410773957Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:19.601366888Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 6a0ac1617861: Verifying Checksum",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-25",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.472687787Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:20.605480823Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 6a0ac1617861: Download complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-26",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.472698674Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:20.605480823Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 6a0ac1617861: Pull complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-27",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.817118455Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:20.605480823Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 4feea04c1543: Verifying Checksum",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-28",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.889219576Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:20.605480823Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 4feea04c1543: Download complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-29",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:19.889236412Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:20.605480823Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": 4feea04c1543: Pull complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-30",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:21.827780423Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:22.619581883Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": b2cbbfe903b0: Pull complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-31",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:21.965549905Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:22.619581883Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": fff4e2c1b189: Pull complete",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-32",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.038843973Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:22.619581883Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-33",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.052971462Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:22.619581883Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Status: Downloaded newer image for node:20-alpine",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-34",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.059906076Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:22.619581883Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\":  ---> 11cedc39e663",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-35",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.062913609Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:22.619581883Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Step 2/8 : WORKDIR /app",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-36",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.062931234Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:22.619581883Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\":  ---> Running in 610cd549b328",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-37",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.677190672Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:23.610480982Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Removing intermediate container 610cd549b328",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-38",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.781540925Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:23.610480982Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\":  ---> 1cf4a6cd12bd",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-39",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.781555801Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:23.610480982Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Step 3/8 : COPY package.json ./",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-40",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.781557634Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:23.610480982Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\":  ---> d36255896785",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-41",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.921606539Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:23.610480982Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": Step 4/8 : RUN npm install",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-42",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.921618853Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:23.610480982Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\":  ---> Running in 909dca83b6fc",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-43",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:55:22.961111710Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:55:23.610480982Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": \u001b[91mnpm error code ERESOLVE",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-44",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.401757697Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": \u001b[0m\u001b[91mnpm error ERESOLVE could not resolve",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-45",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.401769035Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-46",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.401771225Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": \u001b[0m\u001b[91mnpm error While resolving: vite@8.4.2",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-47",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402314469Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error Found: esbuild@0.25.12",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-48",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402321399Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error node_modules/esbuild",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-49",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402322336Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   dev esbuild@\"^0.25.0\" from the root project",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-50",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402323463Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   esbuild@\"^0.25.4\" from drizzle-kit@0.31.11",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-51",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402324080Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   node_modules/drizzle-kit",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-52",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402325025Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error     drizzle-kit@\"^0.31.11\" from the root project",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-53",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402325657Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-54",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402326837Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error Could not resolve dependency:",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-55",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402327473Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error peerOptional esbuild@\"^0.27.0 || ^0.28.0\" from vite@8.4.2",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-56",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402328652Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error node_modules/vite",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-57",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402329376Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   vite@\"^8.3.0\" from the root project",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-58",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402329731Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   peer vite@\"^5.2.0 || ^6 || ^7 || ^8\" from @tailwindcss/vite@4.3.5",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-59",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402330350Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   node_modules/@tailwindcss/vite",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-60",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402330900Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error     @tailwindcss/vite@\"^4.3.3\" from the root project",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-61",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402331501Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   1 more (@vitejs/plugin-react)",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-62",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402332072Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-63",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402332544Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error Conflicting peer dependency: esbuild@0.28.2",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-64",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402333110Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error node_modules/esbuild",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-65",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402368936Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   peerOptional esbuild@\"^0.27.0 || ^0.28.0\" from vite@8.4.2",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-66",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402369720Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error   node_modules/vite",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-67",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402370216Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error     vite@\"^8.3.0\" from the root project",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-68",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402370791Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error     peer vite@\"^5.2.0 || ^6 || ^7 || ^8\" from @tailwindcss/vite@4.3.5",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-69",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402371333Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error     node_modules/@tailwindcss/vite",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-70",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402371872Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error       @tailwindcss/vite@\"^4.3.3\" from the root project",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-71",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402372379Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error     1 more (@vitejs/plugin-react)",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-72",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402372801Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-73",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402373347Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error Fix the upstream dependency conflict, or retry",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-74",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402373858Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error this command with --force or --legacy-peer-deps",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-75",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402374359Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error to accept an incorrect (and potentially broken) dependency resolution.",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-76",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402374928Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": \u001b[0m\u001b[91mnpm error",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-77",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402375764Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-78",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402376058Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error For a full report see:",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-79",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402376377Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm error /root/.npm/_logs/2026-12-11T20_55_23_455Z-eresolve-report.txt",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-80",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.402376864Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": \u001b[0m\u001b[91mnpm notice",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-81",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.405904187Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm notice New major version of npm available! 10.8.2 -> 12.2.3",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-82",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.405913272Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-83",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.405915229Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm notice To update run: npm install -g npm@12.2.3",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-84",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.405915951Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": npm notice",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-85",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.405917004Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": \u001b[0m\u001b[91mnpm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-11T20_55_23_455Z-debug-0.log",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-86",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:26.406367419Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:26.560738144Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": The command '/bin/sh -c npm install' returned a non-zero code: 1",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-87",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:27.963579033Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "Step #1 - \"Build\""
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:28.466894381Z"
+  },
+  {
+    "textPayload": "Finished Step #1 - \"Build\"",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-88",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:28.177789969Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "MAIN"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:28.466894381Z"
+  },
+  {
+    "textPayload": "ERROR",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-89",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:28.178141447Z",
+    "severity": "INFO",
+    "labels": {
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+      "build_step": "MAIN"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:28.466894381Z"
+  },
+  {
+    "textPayload": "ERROR: build step 1 \"gcr.io/cloud-builders/docker\" failed: step exited with non-zero status: 1",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-90",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "project_id": "gen-lang-client-0759993801",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:28.178166660Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "MAIN",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:28.466894381Z"
+  },
+  {
+    "textPayload": "Step #1 - \"Build\": \u001b[0m",
+    "insertId": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8-91",
+    "resource": {
+      "type": "build",
+      "labels": {
+        "build_id": "43fc6c8c-0fd6-4cb5-9ae2-05c66b6339c8",
+        "build_trigger_id": "70b8068f-5f99-45a8-8155-44bbe9a7b2f0",
+        "project_id": "gen-lang-client-0759993801"
+      }
+    },
+    "timestamp": "2026-12-11T20:56:28.315514988Z",
+    "severity": "INFO",
+    "labels": {
+      "build_step": "Step #1 - \"Build\"",
+      "build_tags": "gcp-cloud-build-deploy-cloud-run,viatexto,trigger-70b8068f-5f99-45a8-8155-44bbe9a7b2f0"
+    },
+    "logName": "projects/gen-lang-client-0759993801/logs/cloudbuild",
+    "receiveTimestamp": "2026-12-11T20:56:28.466894381Z"
+  }
+]

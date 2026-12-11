@@ -1719,7 +1719,7 @@ async function startServer(): Promise<void> {
 
   const { createServer: createViteServer } = await import('vite');
   const vite = await createViteServer({
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, allowedHosts: true },
     appType: 'spa',
   });
   app.use(vite.middlewares);
