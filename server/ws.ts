@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import type { Server as HttpServer, IncomingMessage } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 import * as Y from 'yjs';
@@ -6,20 +5,10 @@ import * as syncProtocol from 'y-protocols/sync';
 import * as awarenessProtocol from 'y-protocols/awareness';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
-import { Modality, ThinkingLevel, type LiveServerMessage } from '@google/genai';
 import { eq } from 'drizzle-orm';
 import { db } from '../src/db/index.ts';
-import { mentorLogs, scripts } from '../src/db/schema.ts';
+import { scripts } from '../src/db/schema.ts';
 import { getUserFromBearerToken, resolveScriptPermission } from './auth.ts';
-import { checkUserQuota } from './billing.ts';
-import {
-  GEMINI_MODELS,
-  getGeminiLiveClient,
-  isGeminiConfigured,
-  recordGenAiUsage,
-} from './gemini.ts';
-import { searchKnowledgeChunks } from './knowledge.ts';
-import { INVISIBLE_MENTOR_SYSTEM_INSTRUCTION } from './mentor.ts';
 
 const messageSync = 0;
 const messageAwareness = 1;
@@ -46,12 +35,6 @@ function sendBinary(conn: WebSocket, buf: Uint8Array): void {
         }
       }
     });
-  }
-}
-
-function sendJson(conn: WebSocket, payload: Record<string, unknown>): void {
-  if (conn.readyState === WebSocket.OPEN) {
-    conn.send(JSON.stringify(payload));
   }
 }
 
@@ -252,14 +235,9 @@ export function getRealtimeStats(): {
   };
 }
 
-const ALLOWED_LIVE_VOICES = new Set(['Zephyr', 'Puck', 'Charon', 'Kore', 'Fenrir']);
-const LIVE_IDLE_TIMEOUT_MS = 3 * 60 * 1000; // 3 min inactivity guard to prevent runaway audio billing
-const LIVE_MAX_DURATION_MS = 15 * 60 * 1000; // 15 min max continuous voice session
-
 export function attachWebSocketServer(httpServer: HttpServer): void {
   const yjsWss = new WebSocketServer({ noServer: true });
   const eventsWss = new WebSocketServer({ noServer: true });
-  const liveMentorWss = new WebSocketServer({ noServer: true });
 
   // 1. Collaborative Yjs CRDT Room WebSocket
   yjsWss.on('connection', async (conn: WebSocket, req: IncomingMessage) => {
@@ -398,297 +376,6 @@ export function attachWebSocketServer(httpServer: HttpServer): void {
     });
   });
 
-  // 3. Gemini Live API (gemini-4-live via v1beta) Real-Time Voice Mentor Bridge
-  liveMentorWss.on('connection', async (clientWs: WebSocket, req: IncomingMessage) => {
-    const url = new URL(req.url || '/', 'http://localhost');
-    const token = url.searchParams.get('token');
-    const auth = await getUserFromBearerToken(token);
-
-    if (!auth?.user) {
-      sendJson(clientWs, {
-        type: 'error',
-        message: 'Faça login com sua conta Google para usar o Mentor por Voz.',
-      });
-      clientWs.close(4401, 'Não autenticado');
-      return;
-    }
-
-    const voiceQuota = await checkUserQuota(auth.user, 'voice_mentor');
-    if (!voiceQuota.allowed) {
-      sendJson(clientWs, {
-        type: 'error',
-        message: voiceQuota.error,
-        code: voiceQuota.code,
-      });
-      clientWs.close(4402, 'Plano Pro necessário');
-      return;
-    }
-
-    if (!isGeminiConfigured()) {
-      sendJson(clientWs, {
-        type: 'error',
-        message: 'Serviço de voz indisponível: GEMINI_API_KEY não configurada no servidor.',
-      });
-      clientWs.close(1011, 'Gemini não configurado');
-      return;
-    }
-
-    let liveSession: Awaited<
-      ReturnType<ReturnType<typeof getGeminiLiveClient>['live']['connect']>
-    > | null = null;
-    let isClosing = false;
-    let sessionStartedAt: number | null = null;
-    let idleTimer: NodeJS.Timeout | null = null;
-    let maxDurationTimer: NodeJS.Timeout | null = null;
-    let latestPromptTokens = 0;
-    let latestOutputTokens = 0;
-    let latestThinkingTokens = 0;
-    let latestTotalTokens = 0;
-
-    const clearSessionTimers = () => {
-      if (idleTimer) {
-        clearTimeout(idleTimer);
-        idleTimer = null;
-      }
-      if (maxDurationTimer) {
-        clearTimeout(maxDurationTimer);
-        maxDurationTimer = null;
-      }
-    };
-
-    const cleanup = () => {
-      if (isClosing) return;
-      isClosing = true;
-      clearSessionTimers();
-
-      if (sessionStartedAt !== null) {
-        const durationSec = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
-        sessionStartedAt = null;
-        void recordGenAiUsage({
-          model: GEMINI_MODELS.LIVE_VOICE,
-          operation: 'live_voice',
-          userId: auth.user.id,
-          promptTokens: latestPromptTokens,
-          outputTokens: latestOutputTokens,
-          thinkingTokens: latestThinkingTokens,
-          totalTokens: latestTotalTokens,
-          thinkingLevel: 'MINIMAL',
-          durationSec,
-        });
-      }
-
-      if (liveSession) {
-        try {
-          liveSession.close();
-        } catch {
-          // ignore
-        }
-        liveSession = null;
-      }
-    };
-
-    const resetIdleTimer = () => {
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        sendJson(clientWs, {
-          type: 'error',
-          message:
-            'Sessão de voz encerrada automaticamente após 3 minutos de inatividade para economizar consumo.',
-        });
-        cleanup();
-        try {
-          clientWs.close(1000, 'idle-timeout');
-        } catch {
-          // ignore
-        }
-      }, LIVE_IDLE_TIMEOUT_MS);
-    };
-
-    clientWs.on('close', cleanup);
-    clientWs.on('error', cleanup);
-
-    clientWs.on('message', async (rawData) => {
-      try {
-        const msg = JSON.parse(rawData.toString()) as {
-          type?: string;
-          audio?: string;
-          text?: string;
-          scriptId?: string;
-          scriptTitle?: string;
-          sceneHeading?: string;
-          sceneText?: string;
-          voiceName?: string;
-        };
-
-        if (msg.type === 'init' && !liveSession) {
-          const voiceName =
-            msg.voiceName && ALLOWED_LIVE_VOICES.has(msg.voiceName) ? msg.voiceName : 'Zephyr';
-          const scriptTitle = (msg.scriptTitle || 'Projeto atual').slice(0, 140);
-          const sceneHeading = (msg.sceneHeading || 'Cena ativa').slice(0, 140);
-          const sceneSnippet = (msg.sceneText || '').slice(0, 2200);
-
-          const kbQuery = `${sceneHeading} ${sceneSnippet.slice(0, 400)} dramaturgia diálogo ritmo subtexto`;
-          const hits = await searchKnowledgeChunks(kbQuery, 3, auth.user.id);
-          const silentPrinciples =
-            hits.length > 0
-              ? `\n\n[FUNDAMENTOS INTERNOS — USO SILENCIOSO, NÃO CITAR FONTES]\n` +
-                hits.map((h, idx) => `• Princípio ${idx + 1}: ${h.excerpt.slice(0, 600)}`).join('\n')
-              : '';
-
-          const voiceSystemInstruction = `${INVISIBLE_MENTOR_SYSTEM_INSTRUCTION}
-
-MODO CONVERSA POR VOZ AO VIVO:
-- Você está conversando por voz em tempo real na sala de roteiro com ${auth.user.name}.
-- Fale em Português do Brasil com naturalidade, ritmo conciso e tom de roteirista parceiro (respostas objetivas de 2 a 4 frases por turno, sem listas extensas lidas mecanicamente).
-- Projeto atual: "${scriptTitle}".
-- Cena ativa: "${sceneHeading}".
-${sceneSnippet ? `Trecho da cena ativa:\n"""\n${sceneSnippet}\n"""` : ''}${silentPrinciples}`;
-
-          const liveAi = getGeminiLiveClient();
-          sessionStartedAt = Date.now();
-          resetIdleTimer();
-          maxDurationTimer = setTimeout(() => {
-            sendJson(clientWs, {
-              type: 'error',
-              message:
-                'Sessão de voz atingiu o limite contínuo de 15 minutos e foi encerrada para controle de custos. Você pode iniciar uma nova sessão quando precisar.',
-            });
-            cleanup();
-            try {
-              clientWs.close(1000, 'max-duration');
-            } catch {
-              // ignore
-            }
-          }, LIVE_MAX_DURATION_MS);
-
-          liveSession = await liveAi.live.connect({
-            model: GEMINI_MODELS.LIVE_VOICE,
-            config: {
-              responseModalities: [Modality.AUDIO],
-              thinkingConfig: {
-                thinkingLevel: ThinkingLevel.MINIMAL,
-              },
-              speechConfig: {
-                voiceConfig: { prebuiltVoiceConfig: { voiceName } },
-              },
-              inputAudioTranscription: {},
-              outputAudioTranscription: {},
-              systemInstruction: voiceSystemInstruction,
-            },
-            callbacks: {
-              onopen: () => {
-                sendJson(clientWs, {
-                  type: 'ready',
-                  voiceName,
-                  model: GEMINI_MODELS.LIVE_VOICE,
-                });
-              },
-              onmessage: (message: LiveServerMessage) => {
-                if (message.usageMetadata) {
-                  latestPromptTokens = Math.max(
-                    latestPromptTokens,
-                    message.usageMetadata.promptTokenCount || 0
-                  );
-                  latestOutputTokens = Math.max(
-                    latestOutputTokens,
-                    message.usageMetadata.responseTokenCount || 0
-                  );
-                  latestThinkingTokens = Math.max(
-                    latestThinkingTokens,
-                    message.usageMetadata.thoughtsTokenCount || 0
-                  );
-                  latestTotalTokens = Math.max(
-                    latestTotalTokens,
-                    message.usageMetadata.totalTokenCount || 0
-                  );
-                }
-
-                const content = message.serverContent;
-                if (!content) return;
-
-                if (content.interrupted) {
-                  sendJson(clientWs, { type: 'interrupted' });
-                }
-                if (content.inputTranscription?.text) {
-                  resetIdleTimer();
-                  sendJson(clientWs, {
-                    type: 'inputTranscript',
-                    text: content.inputTranscription.text,
-                  });
-                }
-                if (content.outputTranscription?.text) {
-                  resetIdleTimer();
-                  sendJson(clientWs, {
-                    type: 'outputTranscript',
-                    text: content.outputTranscription.text,
-                  });
-                }
-                for (const part of content.modelTurn?.parts ?? []) {
-                  if (part.inlineData?.data) {
-                    sendJson(clientWs, {
-                      type: 'audio',
-                      audio: part.inlineData.data,
-                    });
-                  }
-                }
-                if (content.turnComplete) {
-                  resetIdleTimer();
-                  sendJson(clientWs, { type: 'turnComplete' });
-                }
-              },
-              onerror: (err: unknown) => {
-                console.error('[Via_texto Live Voice] Session error:', err);
-                sendJson(clientWs, {
-                  type: 'error',
-                  message: 'Erro na sessão de voz em tempo real. Tente reconectar.',
-                });
-              },
-              onclose: () => {
-                cleanup();
-                sendJson(clientWs, { type: 'closed' });
-              },
-            },
-          });
-
-          // Log live voice mentor session
-          try {
-            await db.insert(mentorLogs).values({
-              id: crypto.randomUUID(),
-              userId: auth.user.id,
-              scriptId: msg.scriptId ?? null,
-              actionType: 'live_voice',
-              queryPreview: `Sessão de voz ao vivo: ${sceneHeading}`.slice(0, 140),
-              chunksUsed: hits.length,
-              createdAt: new Date().toISOString(),
-            });
-          } catch {
-            // non-fatal
-          }
-          return;
-        }
-
-        if (msg.type === 'audio' && msg.audio && liveSession) {
-          liveSession.sendRealtimeInput({
-            audio: { data: msg.audio, mimeType: 'audio/pcm;rate=16000' },
-          });
-          return;
-        }
-
-        if (msg.type === 'text' && msg.text && liveSession) {
-          resetIdleTimer();
-          liveSession.sendRealtimeInput({ text: msg.text });
-        }
-      } catch (err: any) {
-        console.error('[Via_texto Live Voice] Bridge error:', err);
-        cleanup();
-        sendJson(clientWs, {
-          type: 'error',
-          message: err?.message || 'Não foi possível iniciar a conversa por voz.',
-        });
-      }
-    });
-  });
-
   // Single HTTP server upgrade router — full Cloud Run compatibility on process.env.PORT
   httpServer.on('upgrade', (req, socket, head) => {
     const pathname = new URL(req.url || '/', 'http://localhost').pathname;
@@ -700,10 +387,6 @@ ${sceneSnippet ? `Trecho da cena ativa:\n"""\n${sceneSnippet}\n"""` : ''}${silen
     } else if (pathname.startsWith('/ws/events')) {
       eventsWss.handleUpgrade(req, socket, head, (ws) => {
         eventsWss.emit('connection', ws, req);
-      });
-    } else if (pathname.startsWith('/ws/live-mentor')) {
-      liveMentorWss.handleUpgrade(req, socket, head, (ws) => {
-        liveMentorWss.emit('connection', ws, req);
       });
     }
   });

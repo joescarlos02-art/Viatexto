@@ -28,7 +28,6 @@ export interface PlanQuotaLimits {
   monthlyBrlCents: number;
   maxCloudScripts: number | null; // null = unlimited
   maxMonthlyAiQueries: number;
-  voiceMentorEnabled: boolean;
   maxKbDocuments: number;
   maxDriveFolders: number;
   maxCollaboratorsPerScript: number;
@@ -42,7 +41,6 @@ export const PLAN_LIMITS: Record<PlanTierId, PlanQuotaLimits> = {
     monthlyBrlCents: 0,
     maxCloudScripts: 3,
     maxMonthlyAiQueries: 15,
-    voiceMentorEnabled: false,
     maxKbDocuments: 3,
     maxDriveFolders: 1,
     maxCollaboratorsPerScript: 2,
@@ -54,7 +52,6 @@ export const PLAN_LIMITS: Record<PlanTierId, PlanQuotaLimits> = {
     monthlyBrlCents: 2500,
     maxCloudScripts: null,
     maxMonthlyAiQueries: 200,
-    voiceMentorEnabled: false,
     maxKbDocuments: 25,
     maxDriveFolders: 3,
     maxCollaboratorsPerScript: 3,
@@ -66,7 +63,6 @@ export const PLAN_LIMITS: Record<PlanTierId, PlanQuotaLimits> = {
     monthlyBrlCents: 4500,
     maxCloudScripts: null,
     maxMonthlyAiQueries: 1000,
-    voiceMentorEnabled: true,
     maxKbDocuments: 100,
     maxDriveFolders: 10,
     maxCollaboratorsPerScript: 6,
@@ -78,7 +74,6 @@ export const PLAN_LIMITS: Record<PlanTierId, PlanQuotaLimits> = {
     monthlyBrlCents: 8500,
     maxCloudScripts: null,
     maxMonthlyAiQueries: 3000,
-    voiceMentorEnabled: true,
     maxKbDocuments: 500,
     maxDriveFolders: 50,
     maxCollaboratorsPerScript: 25,
@@ -271,7 +266,6 @@ export type QuotaAction =
   | 'create_script'
   | 'edit_script'
   | 'mentor_query'
-  | 'voice_mentor'
   | 'kb_document'
   | 'drive_folder';
 
@@ -356,20 +350,6 @@ export async function checkUserQuota(user: AuthUser, action: QuotaAction): Promi
         requiredPlan: nextPlan,
         usage: { used, limit: limits.maxMonthlyAiQueries },
         error: `Você atingiu a cota mensal de ${limits.maxMonthlyAiQueries} consultas ao Mentor IA do plano ${limits.name}. Atualize seu plano em Planos para continuar.`,
-      };
-    }
-    return { allowed: true };
-  }
-
-  if (action === 'voice_mentor') {
-    if (!limits.voiceMentorEnabled) {
-      return {
-        allowed: false,
-        code: 'PLAN_LIMIT_REACHED',
-        currentPlan: effectiveTier,
-        requiredPlan: 'pro',
-        error:
-          'O Mentor Dramatúrgico por Voz ao Vivo está disponível a partir do plano Via_texto Pro (R$ 45,00/mês).',
       };
     }
     return { allowed: true };

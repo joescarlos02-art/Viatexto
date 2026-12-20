@@ -25,6 +25,9 @@ export const users = pgTable('users', {
   stripeSubscriptionId: text('stripe_subscription_id'),
   planCurrentPeriodEnd: text('plan_current_period_end'),
   termsAcceptedAt: text('terms_accepted_at'),
+  isSuspended: boolean('is_suspended').notNull().default(false),
+  suspendedReason: text('suspended_reason'),
+  lastSeenAt: text('last_seen_at'),
   createdAt: text('created_at').notNull(),
 });
 
@@ -196,6 +199,13 @@ export const subscriptionEvents = pgTable(
     index('idx_sub_events_created').on(table.createdAt),
   ]
 );
+
+export const platformSettings = pgTable('platform_settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  updatedBy: text('updated_by'),
+});
 
 export const usersRelations = relations(users, ({ many }) => ({
   scripts: many(scripts),

@@ -5,15 +5,14 @@ import { adminLogs, users } from '../src/db/schema.ts';
 import { logAdminEvent } from './db.ts';
 
 export const GEMINI_MODELS = {
-  FAST_CHAT: 'gemini-3.1-flash-lite',
-  SCENE_ANALYSIS: 'gemini-4-hydrogen',
-  LIVE_VOICE: 'gemini-4-live',
+  FAST_CHAT: 'gemini-3.5-flash-lite',
+  SCENE_ANALYSIS: 'gemini-3.5-flash-lite',
   EMBEDDING: 'gemini-embedding-2',
 } as const;
 
 export type GeminiModelName = (typeof GEMINI_MODELS)[keyof typeof GEMINI_MODELS];
 
-export type GenAiOperation = 'chat' | 'analyze_scene' | 'kb_chat' | 'live_voice' | 'embedding';
+export type GenAiOperation = 'chat' | 'analyze_scene' | 'kb_chat' | 'embedding';
 
 export interface GenAiUsageEntry {
   model: GeminiModelName;
@@ -45,7 +44,6 @@ export interface GenAiUsageSummary {
     chat: string;
     kbChat: string;
     sceneAnalysis: string;
-    liveVoice: string;
     embedding: string;
   };
   embeddingCache: {
@@ -57,21 +55,46 @@ export interface GenAiUsageSummary {
 }
 
 let cachedClient: GoogleGenAI | null = null;
-let cachedLiveClient: GoogleGenAI | null = null;
+let cachedClientKey: string | null = null;
 
 function requireGeminiApiKey(): string {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    throw new Error(
-      'A variável GEMINI_API_KEY não está configurada no servidor. Verifique o painel Settings > Secrets.'
-    );
+    console.error('[Via_texto GenAI] GEMINI_API_KEY não configurada no servidor.');
+    throw new Error('O Mentor IA está temporariamente indisponível no momento. Tente novamente em breve.');
   }
   return apiKey;
 }
 
+export function formatUserFriendlyGeminiError(err: unknown, contextLabel = 'Mentor IA'): string {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  console.error(`[Via_texto ${contextLabel}] Gemini API error:`, err);
+
+  const lower = raw.toLowerCase();
+  if (
+    lower.includes('429') ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('quota')
+  ) {
+    return 'O Mentor IA atingiu o limite temporário de solicitações. Aguarde alguns instantes e tente novamente.';
+  }
+  if (
+    lower.includes('401') ||
+    lower.includes('403') ||
+    lower.includes('api key') ||
+    lower.includes('api_key') ||
+    lower.includes('unauthenticated') ||
+    lower.includes('permission_denied') ||
+    lower.includes('access_token_type_unsupported')
+  ) {
+    return 'O Mentor IA está temporariamente indisponível neste ambiente. Tente novamente em breve.';
+  }
+  return 'Não foi possível consultar o Mentor IA no momento. Tente novamente em instantes.';
+}
+
 export function getGeminiClient(): GoogleGenAI {
   const apiKey = requireGeminiApiKey();
-  if (!cachedClient) {
+  if (!cachedClient || cachedClientKey !== apiKey) {
     cachedClient = new GoogleGenAI({
       apiKey,
       httpOptions: {
@@ -80,33 +103,14 @@ export function getGeminiClient(): GoogleGenAI {
         },
       },
     });
+    cachedClientKey = apiKey;
   }
   return cachedClient;
 }
 
-/**
- * Dedicated module-scope Live API client configured with apiVersion: 'v1beta'.
- * @google/genai >= 3.0.0 defaults to v1, while BidiGenerateContent requires v1beta.
- */
-export function getGeminiLiveClient(): GoogleGenAI {
-  const apiKey = requireGeminiApiKey();
-  if (!cachedLiveClient) {
-    cachedLiveClient = new GoogleGenAI({
-      apiKey,
-      apiVersion: 'v1beta',
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-  }
-  return cachedLiveClient;
-}
-
 export function isGeminiConfigured(): boolean {
-  const key = process.env.GEMINI_API_KEY;
-  return Boolean(key && key.trim() && key !== 'MY_GEMINI_API_KEY');
+  const key = (process.env.GEMINI_API_KEY || '').trim();
+  return Boolean(key && key !== 'MY_GEMINI_API_KEY');
 }
 
 export async function recordGenAiUsage(entry: GenAiUsageEntry): Promise<void> {
@@ -229,8 +233,7 @@ export async function getGenAiUsageSummary(embeddingCache: {
     routing: {
       chat: `${GEMINI_MODELS.FAST_CHAT} (MINIMAL)`,
       kbChat: `${GEMINI_MODELS.FAST_CHAT} (MINIMAL)`,
-      sceneAnalysis: `${GEMINI_MODELS.SCENE_ANALYSIS} (LOW)`,
-      liveVoice: `${GEMINI_MODELS.LIVE_VOICE} (v1beta · MINIMAL)`,
+      sceneAnalysis: `${GEMINI_MODELS.SCENE_ANALYSIS} (MINIMAL)`,
       embedding: `${GEMINI_MODELS.EMBEDDING} (cache LRU)`,
     },
     embeddingCache: {
@@ -243,7 +246,6 @@ export async function getGenAiUsageSummary(embeddingCache: {
 export type TokenAuditModelCategory =
   | 'flash_lite'
   | 'flash_reasoning'
-  | 'live_voice'
   | 'embedding'
   | 'other';
 
@@ -273,7 +275,6 @@ const MODEL_RATES_PER_MILLION_USD: Record<
 > = {
   flash_lite: { input: 0.1, output: 0.4, thinking: 0.4 },
   flash_reasoning: { input: 0.3, output: 2.5, thinking: 2.5 },
-  live_voice: { input: 0.5, output: 2.0, thinking: 2.0 },
   embedding: { input: 0.05, output: 0.05, thinking: 0.05 },
   other: { input: 0.25, output: 1.5, thinking: 1.5 },
 };
@@ -281,7 +282,6 @@ const MODEL_RATES_PER_MILLION_USD: Record<
 function classifyModelCategory(model: string, thinkingTokens: number): TokenAuditModelCategory {
   const normalized = model.toLowerCase();
   if (normalized.includes('embedding')) return 'embedding';
-  if (normalized.includes('live')) return 'live_voice';
   if (normalized.includes('flash-lite')) return 'flash_lite';
   if (
     normalized.includes('hydrogen') ||
@@ -300,8 +300,6 @@ function getModelDisplayLabel(model: string, category: TokenAuditModelCategory):
       return `Flash Lite (${model})`;
     case 'flash_reasoning':
       return `Flash c/ Raciocínio (${model})`;
-    case 'live_voice':
-      return `Voz Live (${model})`;
     case 'embedding':
       return `Embeddings (${model})`;
     default:
@@ -355,7 +353,6 @@ export async function getTokenAuditReport(
         flashReasoningTokens: 0,
         flashReasoningCalls: 0,
         flashReasoningThinkingTokens: 0,
-        liveVoiceTokens: 0,
         embeddingTokens: 0,
         promptTokens: 0,
         outputTokens: 0,
@@ -379,7 +376,6 @@ export async function getTokenAuditReport(
       flashReasoningCalls: number;
       flashReasoningTokens: number;
       thinkingTokens: number;
-      liveVoiceTokens: number;
       embeddingTokens: number;
       promptTokens: number;
       outputTokens: number;
@@ -431,7 +427,6 @@ export async function getTokenAuditReport(
   let flashLiteTokens = 0;
   let flashReasoningCalls = 0;
   let flashReasoningTokens = 0;
-  let liveVoiceTokens = 0;
   let embeddingTokens = 0;
   let estimatedCostUsd = 0;
 
@@ -482,8 +477,6 @@ export async function getTokenAuditReport(
       } else if (category === 'flash_reasoning') {
         flashReasoningCalls += 1;
         flashReasoningTokens += tot;
-      } else if (category === 'live_voice') {
-        liveVoiceTokens += tot;
       } else if (category === 'embedding') {
         embeddingTokens += tot;
       }
@@ -505,8 +498,6 @@ export async function getTokenAuditReport(
           monthBucket.flashReasoningCalls += 1;
           monthBucket.flashReasoningTokens += tot;
           monthBucket.flashReasoningThinkingTokens += thTok;
-        } else if (category === 'live_voice') {
-          monthBucket.liveVoiceTokens += tot;
         } else if (category === 'embedding') {
           monthBucket.embeddingTokens += tot;
         }
@@ -527,7 +518,6 @@ export async function getTokenAuditReport(
           flashReasoningCalls: 0,
           flashReasoningTokens: 0,
           thinkingTokens: 0,
-          liveVoiceTokens: 0,
           embeddingTokens: 0,
           promptTokens: 0,
           outputTokens: 0,
@@ -549,8 +539,6 @@ export async function getTokenAuditReport(
       } else if (category === 'flash_reasoning') {
         userBucket.flashReasoningCalls += 1;
         userBucket.flashReasoningTokens += tot;
-      } else if (category === 'live_voice') {
-        userBucket.liveVoiceTokens += tot;
       } else if (category === 'embedding') {
         userBucket.embeddingTokens += tot;
       }
@@ -648,7 +636,6 @@ export async function getTokenAuditReport(
       flashLiteTokens,
       flashReasoningCalls,
       flashReasoningTokens,
-      liveVoiceTokens,
       embeddingTokens,
       activeUsersCount: byUser.filter((u) => u.userId !== '__system__').length,
       flashLiteSharePct,

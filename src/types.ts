@@ -168,7 +168,6 @@ export interface GenAiUsageSummary {
     chat: string;
     kbChat: string;
     sceneAnalysis: string;
-    liveVoice: string;
     embedding: string;
   };
   embeddingCache: {
@@ -182,7 +181,6 @@ export interface GenAiUsageSummary {
 export type TokenAuditModelCategory =
   | 'flash_lite'
   | 'flash_reasoning'
-  | 'live_voice'
   | 'embedding'
   | 'other';
 
@@ -194,7 +192,6 @@ export interface TokenAuditMonthlyPoint {
   flashReasoningTokens: number;
   flashReasoningCalls: number;
   flashReasoningThinkingTokens: number;
-  liveVoiceTokens: number;
   embeddingTokens: number;
   promptTokens: number;
   outputTokens: number;
@@ -214,7 +211,6 @@ export interface TokenAuditUserRow {
   flashReasoningCalls: number;
   flashReasoningTokens: number;
   thinkingTokens: number;
-  liveVoiceTokens: number;
   embeddingTokens: number;
   promptTokens: number;
   outputTokens: number;
@@ -255,7 +251,6 @@ export interface TokenAuditResponse {
     flashLiteTokens: number;
     flashReasoningCalls: number;
     flashReasoningTokens: number;
-    liveVoiceTokens: number;
     embeddingTokens: number;
     activeUsersCount: number;
     flashLiteSharePct: number;
@@ -422,7 +417,6 @@ export interface BillingStatusResponse {
     monthlyBrlCents: number;
     maxCloudScripts: number | null;
     maxMonthlyAiQueries: number;
-    voiceMentorEnabled: boolean;
     maxKbDocuments: number;
     maxDriveFolders: number;
     maxCollaboratorsPerScript: number;
@@ -488,3 +482,140 @@ export interface ToastNotice {
   description?: string;
   tone?: 'info' | 'success' | 'warning' | 'error';
 }
+
+export type AnnouncementTone = 'info' | 'warning' | 'success';
+
+export interface PublicPlatformStatus {
+  allowNewSignups: boolean;
+  mentorAiEnabled: boolean;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  announcementBanner: string;
+  announcementTone: AnnouncementTone;
+}
+
+export interface PlatformSettingsState extends PublicPlatformStatus {
+  defaultFreeTrialDays: number;
+  updatedAt: string | null;
+  updatedBy: string | null;
+  updatedByName: string | null;
+}
+
+export interface AdminSettingsResponse {
+  settings: PlatformSettingsState;
+  owner: {
+    email: string;
+    name: string;
+    mfaEnabled: boolean;
+    createdAt: string | null;
+    lastSeenAt: string | null;
+    provisioned: boolean;
+  };
+}
+
+export interface AdminUserDirectoryRow {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'writer';
+  isOwner: boolean;
+  avatarColor: string;
+  mfaEnabled: boolean;
+  isSuspended: boolean;
+  suspendedReason: string | null;
+  planTier: SubscriptionPlanTier;
+  planStatus: SubscriptionPlanStatus;
+  monthlyBrl: number;
+  planCurrentPeriodEnd: string | null;
+  termsAcceptedAt: string | null;
+  lastSeenAt: string | null;
+  createdAt: string;
+  freeTrialEndsAt: string | null;
+  freeTrialDaysRemaining: number | null;
+  freeTrialExpired: boolean;
+  usage: {
+    scripts: number;
+    snapshots: number;
+    comments: number;
+    kbDocuments: number;
+    driveFolders: number;
+    monthlyAiQueries: number;
+    totalAiQueries: number;
+  };
+}
+
+export interface AdminUsersDirectoryResponse {
+  ownerEmail: string;
+  summary: {
+    totalUsers: number;
+    adminCount: number;
+    activePaidCount: number;
+    suspendedCount: number;
+    mfaProtectedAdmins: number;
+    expiredFreeTrialCount: number;
+  };
+  users: AdminUserDirectoryRow[];
+}
+
+export interface AdminScriptDirectoryRow {
+  id: string;
+  title: string;
+  logline: string;
+  authorId: string;
+  authorName: string;
+  authorEmail: string;
+  sceneCount: number;
+  pageCount: number;
+  snapshotCount: number;
+  commentCount: number;
+  memberCount: number;
+  activeParticipants: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminScriptsResponse {
+  totalScripts: number;
+  activeRooms: number;
+  scripts: AdminScriptDirectoryRow[];
+}
+
+export interface AdminKnowledgeResponse {
+  documents: Array<{
+    id: string;
+    source: string;
+    fileType: string;
+    internalTitle: string;
+    chunkCount: number;
+    charCount: number;
+    visibility: string;
+    indexedAt: string;
+    ownerUserId: string | null;
+    ownerName: string | null;
+    ownerEmail: string | null;
+  }>;
+  driveFolders: Array<{
+    id: string;
+    folderId: string;
+    folderName: string;
+    driveMode: string;
+    visibility: string;
+    lastSyncedAt: string | null;
+    lastSummary: string | null;
+    createdAt: string;
+    ownerUserId: string;
+    ownerName: string;
+    ownerEmail: string;
+    docCount: number;
+  }>;
+}
+
+export interface AdminAuditLogRow {
+  id: string;
+  event_type: string;
+  details: string;
+  created_at: string;
+  user_name: string | null;
+  user_email: string | null;
+}
+

@@ -1,6 +1,6 @@
 {
   "name": "Via_texto",
   "description": "Plataforma colaborativa profissional para escrita de roteiros com edição em tempo real, modo offline-first, mentoria invisível por IA e base de conhecimento semântica.",
-  "requestFramePermissions": ["microphone"],
+  "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

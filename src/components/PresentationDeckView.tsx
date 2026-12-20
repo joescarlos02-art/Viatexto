@@ -224,7 +224,7 @@ function SlideCanvas({
                 style={{ color: theme.darkSlideMuted }}
               >
                 Formatação cinematográfica automática em padrão US Letter, colaboração em tempo real
-                offline-first, mentoria dramatúrgica por voz e base conectada ao Google Drive.
+                offline-first, mentoria dramatúrgica em texto e base conectada ao Google Drive.
               </p>
             </div>
 
@@ -389,8 +389,8 @@ function SlideCanvas({
                     },
                     {
                       n: '03',
-                      t: 'Mentoria Dramatúrgica por Voz e Texto',
-                      d: 'Debata conflito, subtexto e curva dramática ao vivo sobre a cena ativa com base na biblioteca privada da sua produtora.',
+                      t: 'Mentoria Dramatúrgica em Texto',
+                      d: 'Debata conflito, subtexto e curva dramática em tempo real sobre a cena ativa com base na biblioteca privada da sua produtora.',
                     },
                     {
                       n: '04',
@@ -627,10 +627,10 @@ function SlideCanvas({
                     className="text-[10px] font-semibold tracking-wider uppercase"
                     style={{ color: theme.accent }}
                   >
-                    Mentor Dramatúrgico ao Vivo
+                    Mentor Dramatúrgico IA
                   </p>
                   <h3 className="font-display text-xl sm:text-2xl font-semibold leading-tight" style={{ color: theme.ink }}>
-                    Conversa por Voz e Análise Textual na Cena Ativa
+                    Análise Textual e Consultoria na Cena Ativa
                   </h3>
                   <p className="text-xs leading-relaxed" style={{ color: theme.inkMuted }}>
                     Em vez de gerar textos genéricos, o Mentor lê a cena ativa e atua como um script
@@ -638,7 +638,7 @@ function SlideCanvas({
                   </p>
                 </div>
                 <ul className="space-y-2 text-[11px] sm:text-xs pt-3" style={{ color: theme.ink }}>
-                  <li>· Diálogo por voz bidirecional em tempo real durante o brainstorming.</li>
+                  <li>· Diálogo textual interativo durante o desenvolvimento e a reescrita da cena.</li>
                   <li>· Diagnóstico de conflito dramático, objetivo de cena, virada e subtexto.</li>
                   <li>· Sugestões de ritmo e economia de falas preservando sua voz autoral.</li>
                   <li>· Citações diretas dos manuais e bíblias indexados na sua sala.</li>
@@ -1145,7 +1145,7 @@ export function PresentationDeckView({
                   onClick={() => onNavigate('knowledge')}
                   className="text-[#54514A] dark:text-[#B0ABA1] hover:text-[#141413] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Base de Conhecimento
+                  Pesquisa
                 </button>
               )}
               <button

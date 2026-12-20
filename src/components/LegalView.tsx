@@ -247,10 +247,9 @@ export function LegalView({
               </h2>
               <p>
                 Cada plano mensal estabelece cotas transparentes de roteiros na nuvem, consultas ao
-                Mentor Dramatúrgico IA, documentos indexados na Base de Conhecimento e acesso ao
-                Mentor por Voz ao Vivo (disponível nos planos Pro e Estúdio). É proibido contornar
-                limites técnicos, automatizar requisições abusivas ou compartilhar credenciais fora
-                dos assentos contratados.
+                Mentor Dramatúrgico IA e documentos indexados na Base de Conhecimento. É proibido
+                contornar limites técnicos, automatizar requisições abusivas ou compartilhar
+                credenciais fora dos assentos contratados.
               </p>
             </section>
 

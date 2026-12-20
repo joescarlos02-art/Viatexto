@@ -26,6 +26,7 @@ import {
   connectGoogleDrive,
   disconnectGoogleDrive,
   getGoogleDriveToken,
+  isDrivePopupBlockedError,
   isDriveReauthError,
   listUserGoogleDriveFolders,
   type DriveFolderItem,
@@ -89,6 +90,14 @@ export function KnowledgeHubView({
   const [manualDriveMode, setManualDriveMode] = useState<'personal' | 'collaborative'>('personal');
   const [linkVisibility, setLinkVisibility] = useState<'private' | 'shared'>('private');
   const [linkingAndSyncing, setLinkingAndSyncing] = useState(false);
+  const [syncStage, setSyncStage] = useState<'idle' | 'reauthorizing' | 'linking' | 'indexing'>(
+    'idle'
+  );
+  const [pendingModalSync, setPendingModalSync] = useState<{
+    id: string;
+    folderName: string;
+  } | null>(null);
+  const [pendingCardSync, setPendingCardSync] = useState<UserKnowledgeDriveFolder | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
   const [driveNeedsReauth, setDriveNeedsReauth] = useState(false);
 
@@ -182,11 +191,12 @@ export function KnowledgeHubView({
       const res = await connectGoogleDrive();
       setDriveConnected(true);
       setDriveEmail(res.user.email);
+      setPendingCardSync(null);
       if (showDriveModal && pickerTab !== 'manual') {
         await loadDriveFoldersBrowser(pickerTab, folderSearch);
       }
-    } catch (err: any) {
-      const msg = err?.message || 'Não foi possível conectar sua conta Google Drive.';
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Não foi possível conectar sua conta Google Drive.';
       if (showDriveModal) {
         setModalError(msg);
       } else {
@@ -197,18 +207,71 @@ export function KnowledgeHubView({
     }
   };
 
+  const handleSwitchGoogleDriveAccount = async () => {
+    setModalError(null);
+    setDriveNeedsReauth(false);
+    setPendingModalSync(null);
+    setDriveBusy(true);
+    try {
+      const res = await connectGoogleDrive();
+      setDriveConnected(true);
+      setDriveEmail(res.user.email);
+      setSelectedFolder(null);
+      if (pickerTab !== 'manual') {
+        await loadDriveFoldersBrowser(pickerTab, folderSearch);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Não foi possível trocar a conta do Google Drive.';
+      setModalError(msg);
+    } finally {
+      setDriveBusy(false);
+    }
+  };
+
   const handleDisconnectGoogleDrive = async () => {
     await disconnectGoogleDrive();
     setDriveConnected(false);
     setDriveEmail(null);
     setDriveNeedsReauth(false);
+    setPendingModalSync(null);
+    setPendingCardSync(null);
     setDriveFoldersList([]);
     setSelectedFolder(null);
+  };
+
+  const requestFolderSync = async (folderLinkId: string, googleAccessToken: string) => {
+    return apiFetch<{
+      summary: { scanned: number; indexed: number; skipped: number; errors: string[] };
+    }>(`/api/knowledge/drive-folders/${folderLinkId}/sync`, {
+      method: 'POST',
+      body: { googleAccessToken },
+    });
+  };
+
+  const syncFolderWithAutoReauth = async (
+    folderLinkId: string,
+    initialToken: string,
+    onReauthStart?: () => void
+  ) => {
+    try {
+      return await requestFolderSync(folderLinkId, initialToken);
+    } catch (firstErr: unknown) {
+      if (!isDriveReauthError(firstErr)) {
+        throw firstErr;
+      }
+      // Automatically re-authorize Google Drive once and conclude indexing
+      onReauthStart?.();
+      const reauth = await connectGoogleDrive();
+      setDriveConnected(true);
+      setDriveEmail(reauth.user.email);
+      return await requestFolderSync(folderLinkId, reauth.accessToken);
+    }
   };
 
   const handleSyncLinkedFolder = async (folder: UserKnowledgeDriveFolder) => {
     setError(null);
     setNotice(null);
+    setPendingCardSync(null);
 
     let token = getGoogleDriveToken();
     if (!token) {
@@ -218,8 +281,15 @@ export function KnowledgeHubView({
         setDriveConnected(true);
         setDriveEmail(res.user.email);
         token = res.accessToken;
-      } catch (err: any) {
-        setError(err?.message || 'Conecte sua conta Google Drive para sincronizar esta pasta.');
+      } catch (err: unknown) {
+        if (isDrivePopupBlockedError(err) || isDriveReauthError(err)) {
+          setPendingCardSync(folder);
+        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Conecte sua conta Google Drive para sincronizar esta pasta.'
+        );
         return;
       } finally {
         setDriveBusy(false);
@@ -228,39 +298,73 @@ export function KnowledgeHubView({
 
     setSyncingFolderId(folder.id);
     try {
-      const res = await apiFetch<{
-        summary: { scanned: number; indexed: number; skipped: number; errors: string[] };
-      }>(`/api/knowledge/drive-folders/${folder.id}/sync`, {
-        method: 'POST',
-        headers: { 'X-Google-Access-Token': token },
-      });
+      const res = await syncFolderWithAutoReauth(folder.id, token);
       const s = res.summary;
+      setPendingCardSync(null);
       setNotice(
         `Pasta "${folder.folder_name}" sincronizada: ${s.scanned} arquivos analisados, ${s.indexed} indexados/atualizados e ${s.skipped} já estavam em dia.`
       );
       await loadDocuments();
-    } catch (err: any) {
-      if (isDriveReauthError(err)) {
+    } catch (err: unknown) {
+      if (isDriveReauthError(err) || isDrivePopupBlockedError(err)) {
         await disconnectGoogleDrive();
         setDriveConnected(false);
         setDriveEmail(null);
+        setPendingCardSync(folder);
       }
-      setError(err?.message || 'Erro ao sincronizar pasta do Google Drive.');
+      setError(err instanceof Error ? err.message : 'Erro ao sincronizar pasta do Google Drive.');
     } finally {
       setSyncingFolderId(null);
+    }
+  };
+
+  const handleResumePendingModalSync = async () => {
+    if (!pendingModalSync) {
+      await handleConnectGoogleDrive();
+      return;
+    }
+
+    const target = pendingModalSync;
+    setModalError(null);
+    setDriveNeedsReauth(false);
+    setLinkingAndSyncing(true);
+    setSyncStage('reauthorizing');
+    try {
+      const authRes = await connectGoogleDrive();
+      setDriveConnected(true);
+      setDriveEmail(authRes.user.email);
+
+      setSyncStage('indexing');
+      const syncRes = await requestFolderSync(target.id, authRes.accessToken);
+      const s = syncRes.summary;
+      setPendingModalSync(null);
+      setNotice(
+        `Pasta "${target.folderName}" vinculada e indexada (${s.indexed} novos documentos, ${s.skipped} inalterados).`
+      );
+      setShowDriveModal(false);
+      setSelectedFolder(null);
+      setManualFolderInput('');
+      setManualFolderName('');
+      await loadDocuments();
+    } catch (err: unknown) {
+      if (isDriveReauthError(err) || isDrivePopupBlockedError(err)) {
+        setDriveNeedsReauth(true);
+      }
+      setModalError(
+        err instanceof Error ? err.message : 'Não foi possível concluir a indexação da pasta.'
+      );
+    } finally {
+      setLinkingAndSyncing(false);
+      setSyncStage('idle');
     }
   };
 
   const handleLinkAndSyncFolder = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalError(null);
+    setDriveNeedsReauth(false);
+    setPendingModalSync(null);
     setError(null);
-
-    const token = getGoogleDriveToken();
-    if (!token) {
-      setModalError('Conecte sua conta Google Drive antes de vincular e indexar uma pasta.');
-      return;
-    }
 
     let folderIdOrUrl = '';
     let folderName = '';
@@ -276,7 +380,7 @@ export function KnowledgeHubView({
       }
     } else {
       if (!selectedFolder) {
-        setModalError('Selecione uma pasta da lista acima ou use a aba "Link ou ID".');
+        setModalError('Selecione uma pasta da lista acima ou use a aba "Link / ID".');
         return;
       }
       folderIdOrUrl = selectedFolder.id;
@@ -285,7 +389,19 @@ export function KnowledgeHubView({
     }
 
     setLinkingAndSyncing(true);
+    let linkedFolder: UserKnowledgeDriveFolder | null = null;
+
     try {
+      let token = getGoogleDriveToken();
+      if (!token) {
+        setSyncStage('reauthorizing');
+        const authRes = await connectGoogleDrive();
+        setDriveConnected(true);
+        setDriveEmail(authRes.user.email);
+        token = authRes.accessToken;
+      }
+
+      setSyncStage('linking');
       const linkRes = await apiFetch<{ folder: UserKnowledgeDriveFolder }>(
         '/api/knowledge/drive-folders',
         {
@@ -298,15 +414,15 @@ export function KnowledgeHubView({
           },
         }
       );
+      linkedFolder = linkRes.folder;
 
-      const syncRes = await apiFetch<{
-        summary: { scanned: number; indexed: number; skipped: number; errors: string[] };
-      }>(`/api/knowledge/drive-folders/${linkRes.folder.id}/sync`, {
-        method: 'POST',
-        headers: { 'X-Google-Access-Token': token },
+      setSyncStage('indexing');
+      const syncRes = await syncFolderWithAutoReauth(linkRes.folder.id, token, () => {
+        setSyncStage('reauthorizing');
       });
 
       const s = syncRes.summary;
+      setPendingModalSync(null);
       setNotice(
         `Pasta "${linkRes.folder.folder_name}" vinculada e indexada (${s.indexed} novos documentos, ${s.skipped} inalterados).`
       );
@@ -315,16 +431,25 @@ export function KnowledgeHubView({
       setManualFolderInput('');
       setManualFolderName('');
       await loadDocuments();
-    } catch (err: any) {
-      if (isDriveReauthError(err)) {
-        await disconnectGoogleDrive();
-        setDriveConnected(false);
-        setDriveEmail(null);
+    } catch (err: unknown) {
+      const needsReauth = isDriveReauthError(err) || isDrivePopupBlockedError(err);
+      if (needsReauth) {
         setDriveNeedsReauth(true);
+        if (linkedFolder) {
+          setPendingModalSync({ id: linkedFolder.id, folderName: linkedFolder.folder_name });
+        }
+        if (isDriveReauthError(err)) {
+          await disconnectGoogleDrive();
+          setDriveConnected(false);
+          setDriveEmail(null);
+        }
       }
-      setModalError(err?.message || 'Não foi possível vincular e indexar a pasta.');
+      setModalError(
+        err instanceof Error ? err.message : 'Não foi possível vincular e indexar a pasta.'
+      );
     } finally {
       setLinkingAndSyncing(false);
+      setSyncStage('idle');
     }
   };
 
@@ -477,7 +602,7 @@ export function KnowledgeHubView({
             onClick={() => onNavigate('knowledge')}
             className="text-[#9A6B2F] dark:text-[#D4A862] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Base de Conhecimento
+            Pesquisa
           </button>
           <button
             type="button"
@@ -515,7 +640,7 @@ export function KnowledgeHubView({
               Acervo Dramatúrgico &amp; Referências
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">
-              Base de Conhecimento
+              Pesquisa
             </h1>
             <p className="text-xs sm:text-sm text-[#78746A] dark:text-[#847F75]">
               <span className="tabular-nums">{documents.length}</span> manuais indexados
@@ -598,8 +723,23 @@ export function KnowledgeHubView({
           </div>
         )}
         {error && (
-          <div className="p-3.5 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 text-sm text-red-700 dark:text-red-300">
-            {error}
+          <div className="p-3.5 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 text-sm text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            {pendingCardSync && (
+              <button
+                type="button"
+                disabled={driveBusy || syncingFolderId === pendingCardSync.id}
+                onClick={() => handleSyncLinkedFolder(pendingCardSync)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-[#141413] hover:bg-[#2A2926] text-[#F5F2EB] dark:bg-[#F2EFE9] dark:hover:bg-white dark:text-[#111110] disabled:opacity-60 cursor-pointer"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    driveBusy || syncingFolderId === pendingCardSync.id ? 'animate-spin' : ''
+                  }`}
+                />
+                <span>Reautorizar e concluir sincronização</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -966,15 +1106,23 @@ export function KnowledgeHubView({
             {modalError && (
               <div className="p-3.5 rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300 space-y-2.5">
                 <p className="leading-relaxed">{modalError}</p>
-                {driveNeedsReauth && (
+                {(driveNeedsReauth || pendingModalSync) && (
                   <button
                     type="button"
-                    disabled={driveBusy}
-                    onClick={handleConnectGoogleDrive}
+                    disabled={driveBusy || linkingAndSyncing}
+                    onClick={handleResumePendingModalSync}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141413] hover:bg-[#2A2926] text-[#F5F2EB] dark:bg-[#F2EFE9] dark:hover:bg-white dark:text-[#111110] font-medium disabled:opacity-60 cursor-pointer"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${driveBusy ? 'animate-spin' : ''}`} />
-                    <span>{driveBusy ? 'Reautorizando...' : 'Reautorizar Google Drive'}</span>
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${driveBusy || linkingAndSyncing ? 'animate-spin' : ''}`}
+                    />
+                    <span>
+                      {driveBusy || linkingAndSyncing
+                        ? 'Reautorizando...'
+                        : pendingModalSync
+                        ? 'Reautorizar e concluir indexação'
+                        : 'Reautorizar Google Drive'}
+                    </span>
                   </button>
                 )}
               </div>
@@ -1036,16 +1184,25 @@ export function KnowledgeHubView({
               </div>
             ) : (
               <form onSubmit={handleLinkAndSyncFolder} className="space-y-4">
-                <div className="flex items-center justify-between text-xs text-[#78746A] dark:text-[#847F75]">
-                  <span>
-                    Conta conectada: <strong className="text-[#141413] dark:text-[#F2EFE9]">{driveEmail}</strong>
-                  </span>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#78746A] dark:text-[#847F75]">
+                  <div className="min-w-0">
+                    <span className="block truncate">
+                      Conta conectada:{' '}
+                      <strong className="text-[#141413] dark:text-[#F2EFE9]">{driveEmail}</strong>
+                    </span>
+                    {driveEmail && driveEmail.toLowerCase() !== user.email.toLowerCase() && (
+                      <span className="block text-[11px] text-[#9A6B2F] dark:text-[#D4A862]">
+                        Conta Drive independente da sessão Via_texto ({user.email})
+                      </span>
+                    )}
+                  </div>
                   <button
                     type="button"
-                    onClick={handleDisconnectGoogleDrive}
-                    className="hover:text-red-600 cursor-pointer"
+                    disabled={driveBusy || linkingAndSyncing}
+                    onClick={handleSwitchGoogleDriveAccount}
+                    className="shrink-0 hover:text-[#141413] dark:hover:text-[#F2EFE9] disabled:opacity-50 cursor-pointer"
                   >
-                    Trocar conta
+                    {driveBusy ? 'Trocando...' : 'Trocar conta'}
                   </button>
                 </div>
 
@@ -1246,11 +1403,19 @@ export function KnowledgeHubView({
                   </button>
                   <button
                     type="submit"
-                    disabled={linkingAndSyncing}
+                    disabled={linkingAndSyncing || driveBusy}
                     className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-[#141413] hover:bg-[#2A2926] text-[#F5F2EB] dark:bg-[#F2EFE9] dark:hover:bg-white dark:text-[#111110] disabled:opacity-60 cursor-pointer"
                   >
                     {linkingAndSyncing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>{linkingAndSyncing ? 'Indexando subpastas...' : 'Vincular e Indexar Agora'}</span>
+                    <span>
+                      {syncStage === 'reauthorizing'
+                        ? 'Renovando autorização...'
+                        : syncStage === 'linking'
+                        ? 'Vinculando pasta...'
+                        : linkingAndSyncing
+                        ? 'Indexando documentos...'
+                        : 'Vincular e Indexar Agora'}
+                    </span>
                   </button>
                 </div>
               </form>

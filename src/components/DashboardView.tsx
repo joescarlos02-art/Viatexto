@@ -430,7 +430,7 @@ export function DashboardView({
               onClick={() => onNavigate('knowledge')}
               className="text-[#54514A] dark:text-[#B0ABA1] hover:text-[#141413] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Base de Conhecimento
+              Pesquisa
             </button>
           )}
           <button
@@ -630,13 +630,13 @@ export function DashboardView({
                   <span>
                     <strong className="font-medium text-[#141413] dark:text-[#F2EFE9]">
                       {localFolderActive
-                        ? 'Pasta local conectada (100% offline)'
-                        : 'Modo local offline ativo (IndexedDB)'}
+                        ? 'Pasta local conectada'
+                        : 'Modo offline ativo'}
                     </strong>{' '}
                     ·{' '}
                     {localFolderActive
-                      ? `Todos os roteiros são gravados automaticamente em ${localFolderPath || './roteiros'}.`
-                      : 'Roteiros salvos automaticamente no dispositivo, sem necessidade de internet.'}
+                      ? 'Todos os roteiros são salvos automaticamente na sua pasta local.'
+                      : 'Roteiros salvos automaticamente neste dispositivo, sem necessidade de internet.'}
                   </span>
                 </>
               ) : !browserOnline || servingFromCache ? (
@@ -644,9 +644,9 @@ export function DashboardView({
                   <WifiOff className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
                   <span>
                     <strong className="font-medium text-[#141413] dark:text-[#F2EFE9]">
-                      Modo offline ativo (IndexedDB)
+                      Modo offline ativo
                     </strong>{' '}
-                    · Seus roteiros em cache continuam disponíveis para leitura, criação e edição contínua.
+                    · Seus roteiros salvos neste dispositivo continuam disponíveis para leitura, criação e edição contínua.
                   </span>
                 </>
               ) : (
@@ -657,7 +657,7 @@ export function DashboardView({
                       {pendingSyncCount}{' '}
                       {pendingSyncCount === 1 ? 'roteiro pendente' : 'roteiros pendentes'}
                     </strong>{' '}
-                    no cache local aguardando envio ao servidor.
+                    aguardando sincronização na nuvem.
                   </span>
                 </>
               )}
@@ -782,7 +782,7 @@ export function DashboardView({
                   <p className="text-xs text-[#54514A] dark:text-[#B0ABA1] leading-relaxed">
                     {localFolderActive
                       ? 'Executando diretamente da sua pasta local. Cada alteração é salva automaticamente em arquivos .fountain na subpasta roteiros.'
-                      : 'Seus roteiros ficam salvos automaticamente no navegador (IndexedDB). Você também pode gravar ou restaurar uma pasta local no computador.'}
+                      : 'Seus roteiros ficam salvos automaticamente neste dispositivo. Você também pode gravar ou restaurar uma pasta local no computador.'}
                   </p>
 
                   {localFolderActive && localFolderPath && (
@@ -988,7 +988,7 @@ export function DashboardView({
                       {script.pendingSync ? (
                         <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 shrink-0">
                           <HardDrive className="w-3.5 h-3.5" />
-                          <span>Cache local</span>
+                          <span>Salvo localmente</span>
                         </span>
                       ) : script.drive_synced_at ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 shrink-0">

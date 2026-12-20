@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { signInWithPopup } from 'firebase/auth';
 import { Moon, Sun, ArrowRight, FolderOpen } from 'lucide-react';
-import { auth, googleAuthProvider } from '../lib/firebase';
 import { apiFetch, setAuthToken } from '../lib/api';
 import HERO_IMAGE from '../assets/images/home_writers_room_hero_1795894961658.jpg';
 import DESK_IMAGE from '../assets/images/home_story_cards_desk_1795894964128.jpg';
@@ -38,17 +36,30 @@ export function AuthView({
     setError(null);
     setLoading(true);
     try {
-      const credential = await signInWithPopup(auth, googleAuthProvider);
+      const [{ signInWithPopup, browserPopupRedirectResolver }, { auth, googleAuthProvider }] =
+        await Promise.all([import('firebase/auth'), import('../lib/firebase')]);
+      const credential = await signInWithPopup(
+        auth,
+        googleAuthProvider,
+        browserPopupRedirectResolver
+      );
       const idToken = await credential.user.getIdToken();
       setAuthToken(idToken);
 
       const res = await apiFetch<{ user: AuthUser; sampleScriptId?: string }>('/api/auth/me');
       onAuthenticated(res.user, res.sampleScriptId);
     } catch (err: any) {
-      if (err?.code === 'auth/popup-closed-by-user') {
+      const code = typeof err?.code === 'string' ? err.code : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         setError('Login cancelado. Clique novamente para entrar com sua conta Google.');
+      } else if (code === 'auth/popup-blocked') {
+        setError('O navegador bloqueou a janela de login. Permita pop-ups e tente novamente.');
+      } else if (code === 'auth/network-request-failed') {
+        setError('Sem conexão com a internet. Verifique sua rede ou entre no Modo Local Offline.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setError('O acesso com conta Google ainda está sendo habilitado neste endereço. Tente novamente em breve ou use o Modo Local Offline.');
       } else {
-        setError(err?.message || 'Não foi possível concluir a entrada com Google.');
+        setError('Não foi possível entrar com sua conta Google no momento. Tente novamente em instantes.');
       }
     } finally {
       setLoading(false);
@@ -64,7 +75,7 @@ export function AuthView({
           aria-label="Via_texto — Início"
           className="inline-flex items-center shrink-0"
         >
-          <BrandLogo className="h-12 sm:h-14 w-auto object-contain" />
+          <BrandLogo className="h-12 sm:h-14 w-auto object-contain" darkMode={darkMode} />
         </a>
 
         <nav className="hidden md:flex items-center gap-8 text-[12pt] font-medium text-[#54514A] dark:text-[#B0ABA1]">
@@ -118,8 +129,8 @@ export function AuthView({
               </h1>
               <p className="text-sm sm:text-base text-[#54514A] dark:text-[#B0ABA1] max-w-xl leading-relaxed">
                 Formatação cinematográfica automática, painéis modulares dimensionáveis, pastas
-                conectadas ao Google Drive e mentoria dramatúrgica por voz ou texto no mesmo espaço
-                de trabalho.
+                conectadas ao Google Drive e mentoria dramatúrgica em texto no mesmo espaço de
+                trabalho.
               </p>
             </div>
 
@@ -128,7 +139,8 @@ export function AuthView({
                 <img
                   src={HERO_IMAGE}
                   alt="Mesa de roteirista iluminada com pasta de linho aberta contendo páginas de roteiro"
-                  referrerPolicy="no-referrer"
+                  fetchPriority="high"
+                  decoding="async"
                   onError={() => setHeroImgBroken(true)}
                   className="w-full h-full object-cover"
                 />
@@ -244,7 +256,7 @@ export function AuthView({
                       <span className="font-mono text-[11px] text-[#9A6B2F] dark:text-[#D4A862]">
                         03
                       </span>
-                      <span>Mentor dramatúrgico por voz em tempo real ou texto na cena ativa</span>
+                      <span>Mentor dramatúrgico em texto com análise direta da cena ativa</span>
                     </li>
                   </ul>
                 </div>
@@ -279,7 +291,8 @@ export function AuthView({
                   <img
                     src={DESK_IMAGE}
                     alt="Cartões de cena organizados ao lado de uma pasta de roteiro em linho"
-                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     onError={() => setDeskImgBroken(true)}
                     className="w-full h-full object-cover"
                   />
@@ -312,8 +325,8 @@ export function AuthView({
                     body: 'Conecte pastas pessoais ou compartilhadas com PDFs, DOCX e Google Docs para sustentar sua Base de Conhecimento.',
                   },
                   {
-                    title: '03. Mentoria por Voz e Texto',
-                    body: 'Converse ao vivo sobre conflito, ritmo e subtexto da cena ativa sem interromper a concentração na escrita.',
+                    title: '03. Mentoria Dramatúrgica',
+                    body: 'Analise conflito, ritmo e subtexto da cena ativa por texto sem interromper a concentração na escrita.',
                   },
                   {
                     title: '04. Exportação Profissional',

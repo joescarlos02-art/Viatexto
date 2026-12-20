@@ -2,7 +2,12 @@ import crypto from 'crypto';
 import { ThinkingLevel } from '@google/genai';
 import { db } from '../src/db/index.ts';
 import { mentorLogs } from '../src/db/schema.ts';
-import { GEMINI_MODELS, getGeminiClient, recordGenAiUsage } from './gemini.ts';
+import {
+  GEMINI_MODELS,
+  formatUserFriendlyGeminiError,
+  getGeminiClient,
+  recordGenAiUsage,
+} from './gemini.ts';
 import { searchKnowledgeChunks } from './knowledge.ts';
 
 export const INVISIBLE_MENTOR_SYSTEM_INSTRUCTION = `Você é um Mentor Sênior de Roteiro, Dramaturgia e Mercado Audiovisual na plataforma Via_texto.
@@ -98,22 +103,17 @@ Entregue uma mentoria prática estruturada em:
     userTaskPrompt = `${historyLines ? `HISTÓRICO RECENTE DA CONVERSA:\n${historyLines}\n\n` : ''}PERGUNTA DO ROTEIRISTA (${params.scriptTitle || 'Projeto atual'}):\n${params.message || ''}${activeSceneSnippet}`;
   }
 
-  // Hybrid routing:
-  // - analyze_scene uses gemini-4-hydrogen with explicit ThinkingLevel.LOW (avoids expensive default HIGH)
-  // - chat uses gemini-3.1-flash-lite (default ThinkingLevel.MINIMAL, ultra-low cost)
+  // Unified low-cost routing:
+  // - both analyze_scene and chat use gemini-3.5-flash-lite with ThinkingLevel.MINIMAL
   let reply = 'Não consegui formular a mentoria neste momento. Tente novamente.';
   try {
     const response = await ai.models.generateContent({
       model,
       contents: `${userTaskPrompt}${silentPrinciplesBlock}`,
-      config: isSceneAnalysis
-        ? {
-            systemInstruction: INVISIBLE_MENTOR_SYSTEM_INSTRUCTION,
-            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          }
-        : {
-            systemInstruction: INVISIBLE_MENTOR_SYSTEM_INSTRUCTION,
-          },
+      config: {
+        systemInstruction: INVISIBLE_MENTOR_SYSTEM_INSTRUCTION,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+      },
     });
 
     const usage = response.usageMetadata;
@@ -125,13 +125,12 @@ Entregue uma mentoria prática estruturada em:
       outputTokens: usage?.candidatesTokenCount,
       thinkingTokens: usage?.thoughtsTokenCount,
       totalTokens: usage?.totalTokenCount,
-      thinkingLevel: isSceneAnalysis ? 'LOW' : 'MINIMAL',
+      thinkingLevel: 'MINIMAL',
     });
 
     reply = response.text?.trim() || reply;
   } catch (err: any) {
-    console.error('[Via_texto Mentor] Gemini API error:', err);
-    reply = `Olá! Como Mentor Sênior de Roteiro, recomendo estruturar esta cena focando no conflito dramático principal e no objetivo do personagem. (Nota técnica: ${err?.message || 'Falha na comunicação com a API Gemini'})`;
+    throw new Error(formatUserFriendlyGeminiError(err, 'Mentor'));
   }
 
   try {
@@ -208,8 +207,7 @@ export async function runKnowledgeConversation(params: {
 
     answer = response.text?.trim() || answer;
   } catch (err: any) {
-    console.error('[Via_texto KB Chat] Gemini API error:', err);
-    answer = `Com base nos fundamentos de dramaturgia e manuais indexados, para estruturar sua consulta, foque em definir claramente a premissa dramática e a progressão dos atos. (Nota técnica: ${err?.message || 'Falha na comunicação com a API Gemini'})`;
+    throw new Error(formatUserFriendlyGeminiError(err, 'KB Chat'));
   }
 
   try {

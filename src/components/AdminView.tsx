@@ -10,18 +10,29 @@ import {
   Moon,
   Sun,
   HardDrive,
+  Crown,
+  Search,
 } from 'lucide-react';
 import { apiFetch, getAuthToken } from '../lib/api';
 import { exportAdminReportPdf } from '../lib/exporters';
 import { BusinessModelPanel } from './BusinessModelPanel';
 import { TokenAuditPanel } from './TokenAuditPanel';
 import { AdminSubscriptionsPanel } from './AdminSubscriptionsPanel';
+import { AdminUsersPanel } from './AdminUsersPanel';
+import { AdminContentPanel } from './AdminContentPanel';
+import { AdminPlatformControlsPanel } from './AdminPlatformControlsPanel';
 import { BrandLogo } from './BrandLogo';
 import type {
+  AdminAuditLogRow,
+  AdminKnowledgeResponse,
   AdminMetricsResponse,
+  AdminScriptsResponse,
+  AdminSettingsResponse,
   AdminSubscriptionsResponse,
+  AdminUsersDirectoryResponse,
   AuthUser,
   BusinessModelData,
+  PlatformSettingsState,
   TokenAuditResponse,
 } from '../types';
 
@@ -30,14 +41,27 @@ interface AdminViewProps {
   darkMode: boolean;
   onToggleTheme: () => void;
   onMfaVerified: (updatedUser: AuthUser) => void;
+  onOpenScript: (scriptId: string) => void;
+  onPlatformSettingsUpdated?: (settings: PlatformSettingsState) => void;
   onNavigate: (view: 'dashboard' | 'knowledge' | 'admin' | 'pricing' | 'presentation') => void;
 }
+
+type AdminTab =
+  | 'operations'
+  | 'users'
+  | 'content'
+  | 'subscriptions'
+  | 'token_audit'
+  | 'platform_controls'
+  | 'business_model';
 
 export function AdminView({
   user,
   darkMode,
   onToggleTheme,
   onMfaVerified,
+  onOpenScript,
+  onPlatformSettingsUpdated,
   onNavigate,
 }: AdminViewProps) {
   const [mfaSetup, setMfaSetup] = useState<{
@@ -50,6 +74,17 @@ export function AdminView({
   const [mfaError, setMfaError] = useState<string | null>(null);
 
   const [data, setData] = useState<AdminMetricsResponse | null>(null);
+  const [usersData, setUsersData] = useState<AdminUsersDirectoryResponse | null>(null);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [scriptsData, setScriptsData] = useState<AdminScriptsResponse | null>(null);
+  const [knowledgeData, setKnowledgeData] = useState<AdminKnowledgeResponse | null>(null);
+  const [loadingContent, setLoadingContent] = useState(false);
+  const [settingsData, setSettingsData] = useState<AdminSettingsResponse | null>(null);
+  const [loadingSettings, setLoadingSettings] = useState(false);
+  const [filteredLogs, setFilteredLogs] = useState<AdminAuditLogRow[] | null>(null);
+  const [logSearch, setLogSearch] = useState('');
+  const [loadingLogs, setLoadingLogs] = useState(false);
+
   const [businessModel, setBusinessModel] = useState<BusinessModelData | null>(null);
   const [loadingBusinessModel, setLoadingBusinessModel] = useState(false);
   const [tokenAudit, setTokenAudit] = useState<TokenAuditResponse | null>(null);
@@ -60,11 +95,8 @@ export function AdminView({
   const [loadingSubscriptions, setLoadingSubscriptions] = useState(false);
   const [tokenAuditLivePolling, setTokenAuditLivePolling] = useState(true);
   const [tokenAuditMonths, setTokenAuditMonths] = useState(6);
-  const [activeAdminTab, setActiveAdminTab] = useState<
-    'operations' | 'token_audit' | 'subscriptions' | 'business_model'
-  >('operations');
+  const [activeAdminTab, setActiveAdminTab] = useState<AdminTab>('operations');
   const [loadingMetrics, setLoadingMetrics] = useState(false);
-  const [syncingDrive, setSyncingDrive] = useState(false);
   const [cleaningLogs, setCleaningLogs] = useState(false);
   const [downloadingOfflineKit, setDownloadingOfflineKit] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -132,12 +164,74 @@ export function AdminView({
     }
   };
 
+  const loadUsersDirectory = async () => {
+    setLoadingUsers(true);
+    setError(null);
+    try {
+      const res = await apiFetch<AdminUsersDirectoryResponse>('/api/admin/users');
+      setUsersData(res);
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao carregar usuários e permissões.');
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
+
+  const loadGlobalContent = async () => {
+    setLoadingContent(true);
+    setError(null);
+    try {
+      const [sRes, kRes] = await Promise.all([
+        apiFetch<AdminScriptsResponse>('/api/admin/scripts'),
+        apiFetch<AdminKnowledgeResponse>('/api/admin/knowledge'),
+      ]);
+      setScriptsData(sRes);
+      setKnowledgeData(kRes);
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao carregar roteiros e acervo da plataforma.');
+    } finally {
+      setLoadingContent(false);
+    }
+  };
+
+  const loadPlatformSettings = async () => {
+    setLoadingSettings(true);
+    setError(null);
+    try {
+      const res = await apiFetch<AdminSettingsResponse>('/api/admin/settings');
+      setSettingsData(res);
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao carregar controles globais da plataforma.');
+    } finally {
+      setLoadingSettings(false);
+    }
+  };
+
+  const handleSearchLogs = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoadingLogs(true);
+    setError(null);
+    try {
+      const res = await apiFetch<{ logs: AdminAuditLogRow[] }>(
+        `/api/admin/logs?q=${encodeURIComponent(logSearch.trim())}&limit=100`
+      );
+      setFilteredLogs(res.logs);
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao filtrar logs administrativos.');
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
+
   useEffect(() => {
     if (isUnlocked) {
       loadMetrics();
+      loadUsersDirectory();
+      loadGlobalContent();
       loadTokenAudit(tokenAuditMonths);
       loadSubscriptions();
       if (isOwner) {
+        loadPlatformSettings();
         loadBusinessModel();
       }
     } else if (user.role === 'admin' && !user.mfaEnabled && !mfaSetup) {
@@ -175,33 +269,6 @@ export function AdminView({
       setMfaError(err?.message || 'Código TOTP inválido.');
     } finally {
       setMfaLoading(false);
-    }
-  };
-
-  const handleSyncDrive = async () => {
-    setSyncingDrive(true);
-    setNotice(null);
-    setError(null);
-    try {
-      const res = await apiFetch<{
-        summary: {
-          scanned: number;
-          indexed: number;
-          skipped: number;
-          errors: string[];
-          totalDocuments: number;
-          totalChunks: number;
-        };
-      }>('/api/knowledge/sync-drive', { method: 'POST' });
-      const s = res.summary;
-      setNotice(
-        `Sincronização concluída: ${s.scanned} PDFs varridos, ${s.indexed} atualizados/novos, ${s.skipped} inalterados (${s.totalDocuments} docs / ${s.totalChunks} fragmentos no índice).`
-      );
-      await loadMetrics();
-    } catch (err: any) {
-      setError(err?.message || 'Falha ao sincronizar pasta do Google Drive.');
-    } finally {
-      setSyncingDrive(false);
     }
   };
 
@@ -310,7 +377,7 @@ export function AdminView({
             onClick={() => onNavigate('knowledge')}
             className="text-[#54514A] dark:text-[#B0ABA1] hover:text-[#141413] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Base de Conhecimento
+            Pesquisa
           </button>
           <button
             type="button"
@@ -426,11 +493,19 @@ export function AdminView({
         <main className="flex-1 max-w-6xl w-full mx-auto px-6 lg:px-14 py-9 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#DFD9CC] dark:border-[#24242B]">
             <div className="space-y-2.5">
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                Sessão administrativa verificada com 2FA{isOwner ? ' · Acesso Proprietário' : ''}
-              </p>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                  Sessão administrativa verificada com 2FA
+                </span>
+                {isOwner && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#9A6B2F]/15 text-[#9A6B2F] dark:text-[#D4A862] font-semibold">
+                    <Crown className="w-3 h-3" />
+                    Proprietário da Plataforma ({user.email})
+                  </span>
+                )}
+              </div>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">
-                Painel Administrativo &amp; Auditoria
+                Painel Administrativo &amp; Controle Total
               </h1>
 
               <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-[#EFECE4] dark:bg-[#1A1A20] text-xs">
@@ -448,18 +523,30 @@ export function AdminView({
                 <button
                   type="button"
                   onClick={() => {
-                    setActiveAdminTab('token_audit');
-                    if (!tokenAudit && !loadingTokenAudit) {
-                      loadTokenAudit(tokenAuditMonths);
-                    }
+                    setActiveAdminTab('users');
+                    if (!usersData && !loadingUsers) loadUsersDirectory();
                   }}
                   className={`px-3.5 py-1.5 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                    activeAdminTab === 'token_audit'
+                    activeAdminTab === 'users'
                       ? 'bg-white dark:bg-[#262630] text-[#141413] dark:text-white shadow-xs'
                       : 'text-[#78746A] dark:text-[#847F75] hover:text-[#141413] dark:hover:text-white'
                   }`}
                 >
-                  Auditoria de Tokens
+                  Usuários &amp; Permissões
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveAdminTab('content');
+                    if (!scriptsData && !loadingContent) loadGlobalContent();
+                  }}
+                  className={`px-3.5 py-1.5 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    activeAdminTab === 'content'
+                      ? 'bg-white dark:bg-[#262630] text-[#141413] dark:text-white shadow-xs'
+                      : 'text-[#78746A] dark:text-[#847F75] hover:text-[#141413] dark:hover:text-white'
+                  }`}
+                >
+                  Conteúdo &amp; Acervo
                 </button>
                 <button
                   type="button"
@@ -477,6 +564,40 @@ export function AdminView({
                 >
                   Assinaturas &amp; Planos
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveAdminTab('token_audit');
+                    if (!tokenAudit && !loadingTokenAudit) {
+                      loadTokenAudit(tokenAuditMonths);
+                    }
+                  }}
+                  className={`px-3.5 py-1.5 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    activeAdminTab === 'token_audit'
+                      ? 'bg-white dark:bg-[#262630] text-[#141413] dark:text-white shadow-xs'
+                      : 'text-[#78746A] dark:text-[#847F75] hover:text-[#141413] dark:hover:text-white'
+                  }`}
+                >
+                  Auditoria de Tokens
+                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveAdminTab('platform_controls');
+                      if (!settingsData && !loadingSettings) {
+                        loadPlatformSettings();
+                      }
+                    }}
+                    className={`px-3.5 py-1.5 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      activeAdminTab === 'platform_controls'
+                        ? 'bg-white dark:bg-[#262630] text-[#141413] dark:text-white shadow-xs'
+                        : 'text-[#78746A] dark:text-[#847F75] hover:text-[#141413] dark:hover:text-white'
+                    }`}
+                  >
+                    Controle da Plataforma
+                  </button>
+                )}
                 {isOwner && (
                   <button
                     type="button"
@@ -492,7 +613,7 @@ export function AdminView({
                         : 'text-[#78746A] dark:text-[#847F75] hover:text-[#141413] dark:hover:text-white'
                     }`}
                   >
-                    Modelo de Negócio &amp; Preços
+                    Modelo de Negócio
                   </button>
                 )}
               </div>
@@ -501,19 +622,34 @@ export function AdminView({
               <button
                 type="button"
                 onClick={() => {
+                  setFilteredLogs(null);
                   loadMetrics();
+                  loadUsersDirectory();
+                  loadGlobalContent();
                   loadTokenAudit(tokenAuditMonths);
                   loadSubscriptions();
-                  if (isOwner) loadBusinessModel();
+                  if (isOwner) {
+                    loadPlatformSettings();
+                    loadBusinessModel();
+                  }
                 }}
                 disabled={
-                  loadingMetrics || loadingBusinessModel || loadingTokenAudit || loadingSubscriptions
+                  loadingMetrics ||
+                  loadingUsers ||
+                  loadingContent ||
+                  loadingSettings ||
+                  loadingBusinessModel ||
+                  loadingTokenAudit ||
+                  loadingSubscriptions
                 }
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] bg-white dark:bg-[#131316] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] cursor-pointer whitespace-nowrap"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
                     loadingMetrics ||
+                    loadingUsers ||
+                    loadingContent ||
+                    loadingSettings ||
                     loadingBusinessModel ||
                     loadingTokenAudit ||
                     loadingSubscriptions
@@ -554,11 +690,33 @@ export function AdminView({
             </div>
           )}
 
-          {activeAdminTab === 'subscriptions' ? (
+          {activeAdminTab === 'users' ? (
+            <AdminUsersPanel
+              data={usersData}
+              loading={loadingUsers}
+              isOwner={isOwner}
+              onRefresh={async () => {
+                await Promise.all([loadUsersDirectory(), loadMetrics(), loadSubscriptions()]);
+              }}
+            />
+          ) : activeAdminTab === 'content' ? (
+            <AdminContentPanel
+              scriptsData={scriptsData}
+              knowledgeData={knowledgeData}
+              loading={loadingContent}
+              isOwner={isOwner}
+              onOpenScript={onOpenScript}
+              onRefresh={async () => {
+                await Promise.all([loadGlobalContent(), loadMetrics()]);
+              }}
+            />
+          ) : activeAdminTab === 'subscriptions' ? (
             <AdminSubscriptionsPanel
               data={subscriptionsData}
               loading={loadingSubscriptions}
-              onRefresh={loadSubscriptions}
+              onRefresh={async () => {
+                await Promise.all([loadSubscriptions(), loadUsersDirectory()]);
+              }}
             />
           ) : activeAdminTab === 'token_audit' ? (
             loadingTokenAudit && !tokenAudit ? (
@@ -581,6 +739,16 @@ export function AdminView({
                 onRefresh={() => loadTokenAudit(tokenAuditMonths)}
               />
             ) : null
+          ) : isOwner && activeAdminTab === 'platform_controls' ? (
+            <AdminPlatformControlsPanel
+              data={settingsData}
+              loading={loadingSettings}
+              onUpdated={(updated) => {
+                setSettingsData((prev) => (prev ? { ...prev, settings: updated } : prev));
+                onPlatformSettingsUpdated?.(updated);
+                void loadMetrics();
+              }}
+            />
           ) : isOwner && activeAdminTab === 'business_model' ? (
             loadingBusinessModel && !businessModel ? (
               <div className="rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-10 text-center text-sm text-[#78746A] dark:text-[#847F75] inline-flex items-center justify-center gap-2 w-full">
@@ -610,7 +778,7 @@ export function AdminView({
                     sub: `${data.metrics.totalComments} comentários registrados`,
                   },
                   {
-                    label: 'Base de Conhecimento',
+                    label: 'Acervo de Pesquisa',
                     value: data.metrics.totalKbDocuments,
                     sub: `${data.metrics.totalKbChunks} fragmentos indexados`,
                   },
@@ -628,117 +796,61 @@ export function AdminView({
                 ))}
               </section>
 
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-6 flex flex-col justify-between gap-5">
-                  <div className="space-y-2">
+              <section className="rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <HardDrive className="w-4 h-4 text-[#9A6B2F] dark:text-[#D4A862]" />
                     <h2 className="font-display text-xl font-semibold">
-                      Gestão da Base de Conhecimento (Google Drive)
+                      Manutenção &amp; Auditoria
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#54514A] dark:text-[#B0ABA1] leading-relaxed">
-                      Varredura recursiva da pasta configurada em{' '}
-                      <code className="font-mono text-xs">GDRIVE_KNOWLEDGE_FOLDER_ID</code> via{' '}
-                      <code className="font-mono text-xs">GDRIVE_API_KEY</code>, atualizando apenas
-                      PDFs novos ou modificados.
-                    </p>
-                    <div className="pt-2 text-xs text-[#54514A] dark:text-[#B0ABA1] space-y-1 tabular-nums">
-                      <p>
-                        Status da conexão:{' '}
-                        <strong
-                          className={
-                            data.driveStatus.configured
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : 'text-amber-700 dark:text-amber-400'
-                          }
-                        >
-                          {data.driveStatus.configured
-                            ? 'Configurado e pronto para sincronização'
-                            : 'Aguardando variáveis GDRIVE_API_KEY e GDRIVE_KNOWLEDGE_FOLDER_ID'}
-                        </strong>
-                      </p>
-                      <p>
-                        Indexados do Drive: {data.driveStatus.driveDocuments} · Uploads diretos
-                        PDF/DOCX: {data.driveStatus.uploadDocuments}
-                      </p>
-                      {data.driveStatus.lastSyncedAt && (
-                        <p>
-                          Última varredura:{' '}
-                          {new Date(data.driveStatus.lastSyncedAt).toLocaleString('pt-BR')}
-                        </p>
-                      )}
-                    </div>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-xs text-[#54514A] dark:text-[#B0ABA1] leading-relaxed">
+                    Armazenamento gerenciado ativo para roteiros, snapshots, comentários e acervo de
+                    Pesquisa.
+                  </p>
+                  <p className="text-xs text-[#54514A] dark:text-[#B0ABA1] tabular-nums">
+                    {data.metrics.totalAdminLogs} registros de auditoria ·{' '}
+                    {data.metrics.totalSnapshots} versões arquivadas ·{' '}
+                    {data.driveStatus.driveDocuments} docs do Drive ·{' '}
+                    {data.driveStatus.uploadDocuments} uploads PDF/DOCX
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('knowledge')}
+                    className="px-4 py-2 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] cursor-pointer"
+                  >
+                    Gerenciar Pesquisa (PDF/DOCX)
+                  </button>
+                  {isOwner && (
                     <button
                       type="button"
-                      onClick={handleSyncDrive}
-                      disabled={syncingDrive}
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md bg-[#141413] hover:bg-[#2A2926] text-[#F5F2EB] dark:bg-[#F2EFE9] dark:hover:bg-white dark:text-[#111110] disabled:opacity-60 cursor-pointer"
+                      onClick={handleDownloadOwnerOfflineKit}
+                      disabled={downloadingOfflineKit}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] bg-[#FAF8F4] dark:bg-[#19191F] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] disabled:opacity-50 cursor-pointer"
                     >
-                      {syncingDrive ? (
+                      {downloadingOfflineKit ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <RefreshCw className="w-3.5 h-3.5" />
+                        <Download className="w-3.5 h-3.5" />
                       )}
-                      <span>{syncingDrive ? 'Sincronizando...' : 'Sincronizar Base Agora'}</span>
+                      <span>
+                        {downloadingOfflineKit
+                          ? 'Preparando pacote offline...'
+                          : 'Baixar Kit Pendrive Atualizado'}
+                      </span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('knowledge')}
-                      className="px-4 py-2 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] cursor-pointer"
-                    >
-                      Gerenciar Uploads PDF/DOCX
-                    </button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-6 flex flex-col justify-between gap-5">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <HardDrive className="w-4 h-4 text-[#9A6B2F] dark:text-[#D4A862]" />
-                      <h2 className="font-display text-xl font-semibold">
-                        Manutenção &amp; Auditoria
-                      </h2>
-                    </div>
-                    <p className="text-xs text-[#54514A] dark:text-[#B0ABA1] leading-relaxed">
-                      Armazenamento gerenciado ativo para roteiros, snapshots, comentários e Base de
-                      Conhecimento.
-                    </p>
-                    <p className="text-xs text-[#54514A] dark:text-[#B0ABA1] tabular-nums">
-                      {data.metrics.totalAdminLogs} registros de auditoria ·{' '}
-                      {data.metrics.totalSnapshots} versões arquivadas
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-2.5">
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={handleDownloadOwnerOfflineKit}
-                        disabled={downloadingOfflineKit}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] bg-[#FAF8F4] dark:bg-[#19191F] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] disabled:opacity-50 cursor-pointer"
-                      >
-                        {downloadingOfflineKit ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Download className="w-3.5 h-3.5" />
-                        )}
-                        <span>
-                          {downloadingOfflineKit
-                            ? 'Preparando pacote offline...'
-                            : 'Baixar Kit Pendrive Atualizado (Exclusivo Proprietário)'}
-                        </span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={handleCleanupLogs}
-                      disabled={cleaningLogs}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-50 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>{cleaningLogs ? 'Limpando...' : 'Limpar Logs Obsoletos'}</span>
-                    </button>
-                  </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCleanupLogs}
+                    disabled={cleaningLogs}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-md border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{cleaningLogs ? 'Limpando...' : 'Limpar Logs Obsoletos'}</span>
+                  </button>
                 </div>
               </section>
 
@@ -778,7 +890,7 @@ export function AdminView({
                     </div>
                   </div>
 
-                  <div className="px-6 py-3 bg-[#FAF8F4] dark:bg-[#101014] border-b border-[#ECE8DE] dark:border-[#202027] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
+                  <div className="px-6 py-3 bg-[#FAF8F4] dark:bg-[#101014] border-b border-[#ECE8DE] dark:border-[#202027] grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
                     <div>
                       <p className="text-[#78746A] dark:text-[#847F75]">Chat Mentor &amp; Base</p>
                       <p className="font-mono font-medium">{data.genaiUsage.routing.chat}</p>
@@ -788,10 +900,6 @@ export function AdminView({
                       <p className="font-mono font-medium">{data.genaiUsage.routing.sceneAnalysis}</p>
                     </div>
                     <div>
-                      <p className="text-[#78746A] dark:text-[#847F75]">Mentor por Voz</p>
-                      <p className="font-mono font-medium">{data.genaiUsage.routing.liveVoice}</p>
-                    </div>
-                    <div>
                       <p className="text-[#78746A] dark:text-[#847F75]">Busca Semântica</p>
                       <p className="font-mono font-medium">{data.genaiUsage.routing.embedding}</p>
                     </div>
@@ -799,7 +907,7 @@ export function AdminView({
 
                   {data.genaiUsage.byModel.length === 0 ? (
                     <div className="px-6 py-5 text-xs text-[#78746A] dark:text-[#847F75]">
-                      Nenhuma chamada registrada ainda após a atualização de roteamento. Assim que o Mentor IA, a Busca Semântica ou a Voz forem utilizados, cada modelo aparecerá atribuído aqui.
+                      Nenhuma chamada registrada ainda após a atualização de roteamento. Assim que o Mentor IA ou a Busca Semântica forem utilizados, cada modelo aparecerá atribuído aqui.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -846,13 +954,46 @@ export function AdminView({
               )}
 
               <section className="rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] overflow-hidden">
-                <div className="px-6 py-4 border-b border-[#DFD9CC] dark:border-[#26262D] flex items-center justify-between">
-                  <h2 className="font-display text-xl font-semibold">
-                    Logs Administrativos Recentes
-                  </h2>
-                  <span className="text-xs text-[#78746A] dark:text-[#847F75] tabular-nums">
-                    Últimos {data.recentLogs.length} eventos
-                  </span>
+                <div className="px-6 py-4 border-b border-[#DFD9CC] dark:border-[#26262D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-xl font-semibold">
+                      Logs Administrativos &amp; Trilha de Auditoria
+                    </h2>
+                    <span className="text-xs text-[#78746A] dark:text-[#847F75] tabular-nums">
+                      Exibindo {(filteredLogs ?? data.recentLogs).length} eventos
+                    </span>
+                  </div>
+                  <form onSubmit={handleSearchLogs} className="flex items-center gap-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#78746A]" />
+                      <input
+                        type="text"
+                        value={logSearch}
+                        onChange={(e) => setLogSearch(e.target.value)}
+                        placeholder="Filtrar por evento, usuário ou texto..."
+                        className="pl-8 pr-3 py-1.5 text-xs rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] bg-[#FAF8F4] dark:bg-[#0D0D10] focus:outline-none focus:border-[#9A6B2F] dark:focus:border-[#D4A862] w-56"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={loadingLogs}
+                      className="px-3 py-1.5 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] cursor-pointer"
+                    >
+                      {loadingLogs ? '...' : 'Filtrar'}
+                    </button>
+                    {filteredLogs && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLogSearch('');
+                          setFilteredLogs(null);
+                        }}
+                        className="px-2.5 py-1.5 text-xs text-[#78746A] hover:text-[#141413] dark:hover:text-white cursor-pointer"
+                      >
+                        Limpar
+                      </button>
+                    )}
+                  </form>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -865,7 +1006,7 @@ export function AdminView({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#ECE8DE] dark:divide-[#202027]">
-                      {data.recentLogs.map((log) => (
+                      {(filteredLogs ?? data.recentLogs).map((log) => (
                         <tr
                           key={log.id}
                           className="hover:bg-[#FAF8F4] dark:hover:bg-[#18181D] transition-colors"

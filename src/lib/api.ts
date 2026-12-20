@@ -59,7 +59,7 @@ export async function apiFetch<T = any>(
   if (!res.ok) {
     const msg =
       (typeof data === 'object' && data?.error) ||
-      `Erro HTTP ${res.status} ao comunicar com o servidor.`;
+      'Não foi possível concluir a solicitação no momento. Tente novamente em instantes.';
     throw new ApiError(msg, res.status, data);
   }
 

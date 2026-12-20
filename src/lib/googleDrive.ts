@@ -1,10 +1,12 @@
 import {
+  browserPopupRedirectResolver,
   signInWithPopup,
   GoogleAuthProvider,
   onAuthStateChanged,
   type User,
 } from 'firebase/auth';
-import { auth } from './firebase';
+import { auth, driveAuth } from './firebase';
+import { ApiError } from './api';
 
 const SCOPES = [
   'https://www.googleapis.com/auth/drive.file',
@@ -21,19 +23,45 @@ provider.setCustomParameters({
   include_granted_scopes: 'true',
 });
 
+export type GoogleDriveAuthErrorCode =
+  | 'DRIVE_SCOPE_INSUFFICIENT'
+  | 'DRIVE_UNAUTHORIZED'
+  | 'DRIVE_POPUP_BLOCKED';
+
 export class GoogleDriveAuthError extends Error {
-  code: 'DRIVE_SCOPE_INSUFFICIENT' | 'DRIVE_UNAUTHORIZED';
-  constructor(code: 'DRIVE_SCOPE_INSUFFICIENT' | 'DRIVE_UNAUTHORIZED', message: string) {
+  code: GoogleDriveAuthErrorCode;
+  constructor(code: GoogleDriveAuthErrorCode, message: string) {
     super(message);
     this.name = 'GoogleDriveAuthError';
     this.code = code;
   }
 }
 
-export function isDriveReauthError(err: unknown): boolean {
-  if (err instanceof GoogleDriveAuthError) return true;
+export function isDrivePopupBlockedError(err: unknown): boolean {
+  if (err instanceof GoogleDriveAuthError && err.code === 'DRIVE_POPUP_BLOCKED') {
+    return true;
+  }
+  const errObj = err as { code?: unknown; message?: unknown } | null;
+  if (errObj && String(errObj.code || '') === 'auth/popup-blocked') {
+    return true;
+  }
   const msg = err instanceof Error ? err.message : String(err || '');
-  return /reautorizar|insufficient|permiss[aã]o de leitura|sess[aã]o do google drive expirou|autoriza[cç][aã]o.*expirou/i.test(
+  return /bloqueou a janela|popup[- ]blocked/i.test(msg);
+}
+
+export function isDriveReauthError(err: unknown): boolean {
+  if (err instanceof GoogleDriveAuthError) {
+    return err.code === 'DRIVE_UNAUTHORIZED' || err.code === 'DRIVE_SCOPE_INSUFFICIENT';
+  }
+  if (err instanceof ApiError) {
+    const dataObj = err.data as { code?: unknown } | null | undefined;
+    const apiCode = typeof dataObj?.code === 'string' ? dataObj.code : '';
+    if (apiCode === 'DRIVE_REAUTH_REQUIRED' || apiCode === 'DRIVE_SCOPE_INSUFFICIENT') {
+      return true;
+    }
+  }
+  const msg = err instanceof Error ? err.message : String(err || '');
+  return /reautorizar|insufficient|permiss[aã]o de leitura|sess[aã]o do google drive expirou|autoriza[cç][aã]o.*expirou|conecte sua conta google drive primeiro/i.test(
     msg
   );
 }
@@ -69,13 +97,24 @@ export function initGoogleDriveAuth(
   statusListeners.add(onStatusChange);
   if (cachedAccessToken && cachedGoogleUser) {
     onStatusChange(true, cachedGoogleUser);
+  } else {
+    onStatusChange(false, null);
   }
 
-  const unsub = onAuthStateChanged(auth, (user) => {
-    if (user && cachedAccessToken) {
-      cachedGoogleUser = user;
-      onStatusChange(true, user);
-    } else if (!user && !isSigningIn) {
+  // Clear the in-memory Drive token whenever the primary Via_texto user signs out
+  const unsubPrimary = onAuthStateChanged(auth, (primaryUser) => {
+    if (!primaryUser && !isSigningIn && (cachedAccessToken || cachedGoogleUser)) {
+      clearCachedDriveToken();
+      void driveAuth.signOut().catch(() => {});
+    }
+  });
+
+  // Also observe the isolated Drive Auth instance
+  const unsubDrive = onAuthStateChanged(driveAuth, (driveUser) => {
+    if (driveUser && cachedAccessToken) {
+      cachedGoogleUser = driveUser;
+      onStatusChange(true, driveUser);
+    } else if (!driveUser && !isSigningIn && (cachedAccessToken || cachedGoogleUser)) {
       cachedAccessToken = null;
       cachedGoogleUser = null;
       onStatusChange(false, null);
@@ -84,32 +123,38 @@ export function initGoogleDriveAuth(
 
   return () => {
     statusListeners.delete(onStatusChange);
-    unsub();
+    unsubPrimary();
+    unsubDrive();
   };
 }
 
 export async function connectGoogleDrive(): Promise<{ user: User; accessToken: string }> {
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(driveAuth, provider, browserPopupRedirectResolver);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
-      throw new Error('Não foi possível obter a autorização de acesso ao Google Drive.');
+      throw new GoogleDriveAuthError(
+        'DRIVE_UNAUTHORIZED',
+        'Não foi possível obter a autorização de acesso ao Google Drive.'
+      );
     }
     cachedAccessToken = credential.accessToken;
     cachedGoogleUser = result.user;
     notifyDriveStatus();
     return { user: result.user, accessToken: cachedAccessToken };
-  } catch (err: any) {
-    const code = String(err?.code || '');
+  } catch (err: unknown) {
+    const errObj = err as { code?: unknown } | null;
+    const code = String(errObj?.code || '');
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
       throw new Error(
         'Conexão cancelada antes de concluir. Se o Google exibir "O Google não verificou este app", clique em "Avançado" e depois em "Acessar" para liberar sua própria conta.'
       );
     }
     if (code === 'auth/popup-blocked') {
-      throw new Error(
-        'O navegador bloqueou a janela do Google. Permita pop-ups para este endereço e tente novamente.'
+      throw new GoogleDriveAuthError(
+        'DRIVE_POPUP_BLOCKED',
+        'O navegador bloqueou a janela automática do Google. Clique no botão abaixo para reautorizar e concluir a indexação.'
       );
     }
     if (code === 'auth/unauthorized-domain') {
@@ -132,8 +177,9 @@ export function getGoogleDriveUser(): User | null {
 }
 
 export async function disconnectGoogleDrive(): Promise<void> {
-  // Only revoke the in-memory Drive OAuth access token; do not log the user out of Via_texto
+  // Only revoke the isolated in-memory Drive session; never log the user out of Via_texto
   clearCachedDriveToken();
+  await driveAuth.signOut().catch(() => {});
 }
 
 /**

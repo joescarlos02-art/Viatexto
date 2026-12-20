@@ -597,6 +597,17 @@ export function extractFolderIdFromInput(rawInput: string): string | null {
   return null;
 }
 
+export type DriveSyncAuthErrorCode = 'DRIVE_REAUTH_REQUIRED' | 'DRIVE_SCOPE_INSUFFICIENT';
+
+export class DriveSyncAuthError extends Error {
+  code: DriveSyncAuthErrorCode;
+  constructor(code: DriveSyncAuthErrorCode, message: string) {
+    super(message);
+    this.name = 'DriveSyncAuthError';
+    this.code = code;
+  }
+}
+
 export async function syncUserGoogleDriveFolder(params: {
   userId: string;
   folderLinkId: string;
@@ -611,7 +622,10 @@ export async function syncUserGoogleDriveFolder(params: {
 }> {
   const token = params.googleAccessToken.trim();
   if (!token) {
-    throw new Error('Conecte sua conta Google Drive antes de sincronizar esta pasta.');
+    throw new DriveSyncAuthError(
+      'DRIVE_REAUTH_REQUIRED',
+      'Conecte sua conta Google Drive primeiro para autorizar a leitura desta pasta.'
+    );
   }
 
   const visitedFolders = new Set<string>();
@@ -650,14 +664,16 @@ export async function syncUserGoogleDriveFolder(params: {
       });
 
       if (listRes.status === 401) {
-        throw new Error(
+        throw new DriveSyncAuthError(
+          'DRIVE_REAUTH_REQUIRED',
           'Sua sessão do Google Drive expirou. Clique em "Reautorizar Google Drive" para renovar a permissão.'
         );
       }
       if (listRes.status === 403) {
         const errBody = await listRes.text();
         if (/ACCESS_TOKEN_SCOPE_INSUFFICIENT|insufficient authentication scopes|insufficientPermissions/i.test(errBody)) {
-          throw new Error(
+          throw new DriveSyncAuthError(
+            'DRIVE_SCOPE_INSUFFICIENT',
             'Permissão de leitura do Google Drive não concedida. Clique em "Reautorizar Google Drive" e marque a permissão de leitura na janela do Google.'
           );
         }
@@ -733,6 +749,12 @@ export async function syncUserGoogleDriveFolder(params: {
               )}/export?mimeType=text%2Fplain`,
               { headers: { Authorization: `Bearer ${token}` } }
             );
+            if (exportRes.status === 401) {
+              throw new DriveSyncAuthError(
+                'DRIVE_REAUTH_REQUIRED',
+                'Sua sessão do Google Drive expirou durante a indexação. Reautorize para concluir.'
+              );
+            }
             if (!exportRes.ok) {
               throw new Error(`Falha ao exportar Google Doc (${exportRes.status})`);
             }
@@ -761,6 +783,12 @@ export async function syncUserGoogleDriveFolder(params: {
               )}?alt=media&supportsAllDrives=true`,
               { headers: { Authorization: `Bearer ${token}` } }
             );
+            if (mediaRes.status === 401) {
+              throw new DriveSyncAuthError(
+                'DRIVE_REAUTH_REQUIRED',
+                'Sua sessão do Google Drive expirou durante a indexação. Reautorize para concluir.'
+              );
+            }
             if (!mediaRes.ok) {
               throw new Error(`Falha ao baixar arquivo (${mediaRes.status})`);
             }
@@ -778,8 +806,12 @@ export async function syncUserGoogleDriveFolder(params: {
             });
             indexed += 1;
           }
-        } catch (err: any) {
-          errors.push(`Item ${file.id.slice(0, 8)}: ${err?.message || 'erro ao processar'}`);
+        } catch (err: unknown) {
+          if (err instanceof DriveSyncAuthError) {
+            throw err;
+          }
+          const msg = err instanceof Error ? err.message : 'erro ao processar';
+          errors.push(`Item ${file.id.slice(0, 8)}: ${msg}`);
         }
       }
 

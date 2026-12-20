@@ -7,7 +7,7 @@ import crypto from 'crypto';
 import express from 'express';
 import multer from 'multer';
 import { and, count, desc, eq, inArray, isNull, lt, notInArray, or } from 'drizzle-orm';
-import { db } from './src/db/index.ts';
+import { db, pool } from './src/db/index.ts';
 import {
   adminLogs,
   comments,
@@ -31,7 +31,24 @@ import {
   generateMfaSetup,
   verifyMfaCode,
   resolveScriptPermission,
+  OWNER_EMAIL,
 } from './server/auth.ts';
+import {
+  getPlatformSettings,
+  getPublicPlatformStatus,
+  updatePlatformSettings,
+} from './server/platformSettings.ts';
+import {
+  listAdminKnowledge,
+  listAdminScripts,
+  listAdminUsers,
+  ownerDeleteKnowledgeDoc,
+  ownerDeleteKnowledgeDrive,
+  ownerDeleteScript,
+  ownerDeleteUser,
+  ownerUpdateUser,
+  queryAdminLogs,
+} from './server/adminControl.ts';
 import { buildBusinessModelData, buildPublicPlansData } from './server/businessModel.ts';
 import { getOfflineFolderZipBuffer } from './server/offlineBundle.ts';
 import {
@@ -41,6 +58,7 @@ import {
   syncGoogleDriveKnowledge,
   extractFolderIdFromInput,
   syncUserGoogleDriveFolder,
+  DriveSyncAuthError,
   getEmbeddingCacheStats,
   extractPdfText,
   extractDocxText,
@@ -120,9 +138,16 @@ const upload = multer({
 // ============================================================================
 // HEALTH CHECK
 // ============================================================================
-app.get('/api/health', (_req, res) => {
-  res.json({
-    ok: true,
+app.get('/api/health', async (_req, res) => {
+  let dbHealthy = true;
+  try {
+    await pool.query('SELECT 1');
+  } catch {
+    dbHealthy = false;
+  }
+  res.status(dbHealthy ? 200 : 503).json({
+    ok: dbHealthy,
+    database: dbHealthy ? 'ok' : 'unavailable',
     service: 'Via_texto',
     domain: process.env.PUBLIC_APP_DOMAIN || 'viatexto.app.br',
     timestamp: new Date().toISOString(),
@@ -131,6 +156,23 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/plans', (_req, res) => {
   res.json(buildPublicPlansData());
+});
+
+app.get('/api/platform/status', async (_req, res) => {
+  try {
+    const status = await getPublicPlatformStatus();
+    res.json(status);
+  } catch (err) {
+    console.error('[Via_texto] GET /api/platform/status failed:', err);
+    res.json({
+      allowNewSignups: true,
+      mentorAiEnabled: true,
+      maintenanceMode: false,
+      maintenanceMessage: '',
+      announcementBanner: '',
+      announcementTone: 'info',
+    });
+  }
 });
 
 // ============================================================================
@@ -180,12 +222,12 @@ app.post('/api/billing/checkout', requireAuth, async (req: AuthedRequest, res) =
       res.status(503).json({
         code: 'STRIPE_NOT_CONFIGURED',
         error:
-          'O checkout automático Stripe ainda não foi ativado neste ambiente. Configure STRIPE_SECRET_KEY nas variáveis do servidor ou solicite ativação via Pix.',
+          'O pagamento por cartão estará disponível em breve. Você pode solicitar a ativação da sua assinatura via Pix.',
       });
       return;
     }
     res.status(400).json({
-      error: err?.message || 'Não foi possível iniciar o checkout da assinatura.',
+      error: err?.message || 'Não foi possível iniciar a assinatura no momento.',
     });
   }
 });
@@ -198,7 +240,7 @@ app.post('/api/billing/portal', requireAuth, async (req: AuthedRequest, res) => 
     if (err?.message === 'STRIPE_NOT_CONFIGURED') {
       res.status(503).json({
         code: 'STRIPE_NOT_CONFIGURED',
-        error: 'Portal Stripe indisponível até que STRIPE_SECRET_KEY seja configurada.',
+        error: 'O gerenciamento automático de assinatura estará disponível em breve.',
       });
       return;
     }
@@ -340,6 +382,15 @@ app.post('/api/scripts', requireAuth, async (req: AuthedRequest, res) => {
       res
         .status(400)
         .json({ error: 'Informe um título válido para o roteiro (até 140 caracteres).' });
+      return;
+    }
+
+    const settings = await getPlatformSettings();
+    if (settings.maintenanceMode && req.user!.role !== 'admin') {
+      res.status(503).json({
+        code: 'MAINTENANCE_MODE',
+        error: settings.maintenanceMessage,
+      });
       return;
     }
 
@@ -485,6 +536,29 @@ app.patch('/api/scripts/:id', optionalAuth, async (req: AuthedRequest, res) => {
       const editQuota = await checkUserQuota(req.user, 'edit_script');
       if (!editQuota.allowed) {
         res.status(402).json(editQuota);
+        return;
+      }
+    }
+
+    const baseUpdatedAtRaw =
+      typeof req.body?.baseUpdatedAt === 'string' ? req.body.baseUpdatedAt.trim() : '';
+    if (baseUpdatedAtRaw) {
+      const baseTs = new Date(baseUpdatedAtRaw).getTime();
+      const serverTs = new Date(script.updatedAt || 0).getTime();
+      if (Number.isFinite(baseTs) && Number.isFinite(serverTs) && serverTs - baseTs > 1500) {
+        res.status(409).json({
+          code: 'SCRIPT_VERSION_CONFLICT',
+          error:
+            'Existe uma edição mais recente online para este roteiro. Suas alterações serão mescladas sem sobrescrever o texto do servidor.',
+          serverScript: {
+            title: script.title,
+            logline: script.logline,
+            content_fountain: script.contentFountain,
+            scene_count: script.sceneCount,
+            page_count: script.pageCount,
+            updated_at: script.updatedAt,
+          },
+        });
         return;
       }
     }
@@ -997,6 +1071,22 @@ app.post('/api/mentor', requireAuth, async (req: AuthedRequest, res) => {
       return;
     }
 
+    const settings = await getPlatformSettings();
+    if (settings.maintenanceMode && req.user!.role !== 'admin') {
+      res.status(503).json({
+        code: 'MAINTENANCE_MODE',
+        error: settings.maintenanceMessage,
+      });
+      return;
+    }
+    if (!settings.mentorAiEnabled && req.user!.role !== 'admin') {
+      res.status(503).json({
+        code: 'MENTOR_AI_DISABLED',
+        error: 'O Mentor IA está temporariamente desativado pela administração da plataforma.',
+      });
+      return;
+    }
+
     const aiQuota = await checkUserQuota(req.user!, 'mentor_query');
     if (!aiQuota.allowed) {
       res.status(402).json(aiQuota);
@@ -1232,10 +1322,25 @@ app.post('/api/knowledge/drive-folders/:id/sync', requireAuth, async (req: Authe
       return;
     }
 
-    const googleAccessToken = req.header('x-google-access-token') || '';
-    if (!googleAccessToken.trim()) {
+    const bodyToken =
+      req.body && typeof req.body === 'object' && typeof req.body.googleAccessToken === 'string'
+        ? req.body.googleAccessToken
+        : '';
+    const headerToken = req.header('x-google-access-token') || '';
+    const googleAccessToken = (bodyToken || headerToken).trim();
+
+    if (!googleAccessToken) {
       res.status(401).json({
+        code: 'DRIVE_REAUTH_REQUIRED',
         error: 'Conecte sua conta Google Drive primeiro para autorizar a leitura desta pasta.',
+      });
+      return;
+    }
+
+    if (googleAccessToken.length > 4096 || /[\r\n\0\s]/.test(googleAccessToken)) {
+      res.status(400).json({
+        code: 'DRIVE_TOKEN_INVALID',
+        error: 'Token de autorização do Google Drive inválido. Reconecte sua conta e tente novamente.',
       });
       return;
     }
@@ -1248,8 +1353,13 @@ app.post('/api/knowledge/drive-folders/:id/sync', requireAuth, async (req: Authe
       googleAccessToken,
     });
     res.json({ ok: true, summary });
-  } catch (err: any) {
-    res.status(400).json({ error: err?.message || 'Falha ao sincronizar pasta do Google Drive.' });
+  } catch (err: unknown) {
+    if (err instanceof DriveSyncAuthError) {
+      res.status(401).json({ code: err.code, error: err.message });
+      return;
+    }
+    const message = err instanceof Error ? err.message : 'Falha ao sincronizar pasta do Google Drive.';
+    res.status(400).json({ error: message });
   }
 });
 
@@ -1417,6 +1527,22 @@ app.post('/api/knowledge/ask', requireAuth, async (req: AuthedRequest, res) => {
     const history = Array.isArray(req.body?.history) ? req.body.history : [];
     if (!question) {
       res.status(400).json({ error: 'Escreva uma pergunta para consultar a Base de Conhecimento.' });
+      return;
+    }
+
+    const settings = await getPlatformSettings();
+    if (settings.maintenanceMode && req.user!.role !== 'admin') {
+      res.status(503).json({
+        code: 'MAINTENANCE_MODE',
+        error: settings.maintenanceMessage,
+      });
+      return;
+    }
+    if (!settings.mentorAiEnabled && req.user!.role !== 'admin') {
+      res.status(503).json({
+        code: 'MENTOR_AI_DISABLED',
+        error: 'A IA da Pesquisa está temporariamente desativada pela administração da plataforma.',
+      });
       return;
     }
 
@@ -1709,25 +1835,301 @@ app.get('/api/admin/reports/csv', requireAdminMfa, async (_req, res) => {
 });
 
 // ============================================================================
+// OWNER & ADMIN FULL GOVERNANCE (USERS, SCRIPTS, KNOWLEDGE BASE, PLATFORM CONTROLS)
+// ============================================================================
+app.get('/api/admin/users', requireAdminMfa, async (_req, res) => {
+  try {
+    const directory = await listAdminUsers();
+    res.json(directory);
+  } catch (err) {
+    console.error('[Via_texto Admin] GET /api/admin/users failed:', err);
+    res.status(500).json({ error: 'Erro ao carregar o diretório de usuários.' });
+  }
+});
+
+app.patch('/api/admin/users/:userId', requireOwnerMfa, async (req: AuthedRequest, res) => {
+  try {
+    const targetUserId = String(req.params.userId || '').trim();
+    if (!targetUserId) {
+      res.status(400).json({ error: 'Identificador de usuário inválido.' });
+      return;
+    }
+
+    const body = req.body ?? {};
+    const role =
+      body.role === 'admin' || body.role === 'writer'
+        ? (body.role as 'admin' | 'writer')
+        : undefined;
+    const isSuspended = typeof body.isSuspended === 'boolean' ? body.isSuspended : undefined;
+    const suspendedReason =
+      typeof body.suspendedReason === 'string' ? body.suspendedReason : undefined;
+    const resetMfa = body.resetMfa === true;
+    const grantCourtesyDays =
+      typeof body.grantCourtesyDays === 'number' && Number.isFinite(body.grantCourtesyDays)
+        ? body.grantCourtesyDays
+        : undefined;
+
+    const updated = await ownerUpdateUser({
+      actorUserId: req.user!.id,
+      targetUserId,
+      role,
+      isSuspended,
+      suspendedReason,
+      resetMfa,
+      grantCourtesyDays,
+    });
+    res.json({ ok: true, user: updated });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Erro ao atualizar o usuário.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.delete('/api/admin/users/:userId', requireOwnerMfa, async (req: AuthedRequest, res) => {
+  try {
+    const targetUserId = String(req.params.userId || '').trim();
+    if (!targetUserId) {
+      res.status(400).json({ error: 'Identificador de usuário inválido.' });
+      return;
+    }
+    const result = await ownerDeleteUser(req.user!.id, targetUserId);
+    res.json({ ok: true, ...result });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Erro ao excluir a conta do usuário.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.get('/api/admin/scripts', requireAdminMfa, async (_req, res) => {
+  try {
+    const data = await listAdminScripts();
+    res.json(data);
+  } catch (err) {
+    console.error('[Via_texto Admin] GET /api/admin/scripts failed:', err);
+    res.status(500).json({ error: 'Erro ao listar os roteiros da plataforma.' });
+  }
+});
+
+app.delete('/api/admin/scripts/:scriptId', requireOwnerMfa, async (req: AuthedRequest, res) => {
+  try {
+    const scriptId = String(req.params.scriptId || '').trim();
+    if (!scriptId) {
+      res.status(400).json({ error: 'Identificador de roteiro inválido.' });
+      return;
+    }
+    const result = await ownerDeleteScript(req.user!.id, scriptId);
+    res.json({ ok: true, ...result });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Erro ao excluir o roteiro.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.get('/api/admin/knowledge', requireAdminMfa, async (_req, res) => {
+  try {
+    const data = await listAdminKnowledge();
+    res.json(data);
+  } catch (err) {
+    console.error('[Via_texto Admin] GET /api/admin/knowledge failed:', err);
+    res.status(500).json({ error: 'Erro ao listar o acervo da plataforma.' });
+  }
+});
+
+app.delete(
+  '/api/admin/knowledge/documents/:docId',
+  requireOwnerMfa,
+  async (req: AuthedRequest, res) => {
+    try {
+      const docId = String(req.params.docId || '').trim();
+      if (!docId) {
+        res.status(400).json({ error: 'Identificador de documento inválido.' });
+        return;
+      }
+      const result = await ownerDeleteKnowledgeDoc(req.user!.id, docId);
+      res.json({ ok: true, ...result });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Erro ao remover o documento.';
+      res.status(400).json({ error: msg });
+    }
+  }
+);
+
+app.delete(
+  '/api/admin/knowledge/drives/:folderId',
+  requireOwnerMfa,
+  async (req: AuthedRequest, res) => {
+    try {
+      const folderId = String(req.params.folderId || '').trim();
+      if (!folderId) {
+        res.status(400).json({ error: 'Identificador de pasta inválido.' });
+        return;
+      }
+      const removeDocs = req.query.removeDocs !== 'false';
+      const result = await ownerDeleteKnowledgeDrive(req.user!.id, folderId, removeDocs);
+      res.json({ ok: true, ...result });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Erro ao desvincular a pasta do Drive.';
+      res.status(400).json({ error: msg });
+    }
+  }
+);
+
+app.get('/api/admin/settings', requireAdminMfa, async (_req, res) => {
+  try {
+    const [settings, ownerRows] = await Promise.all([
+      getPlatformSettings(true),
+      db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          mfaEnabled: users.mfaEnabled,
+          createdAt: users.createdAt,
+          lastSeenAt: users.lastSeenAt,
+        })
+        .from(users)
+        .where(eq(users.email, OWNER_EMAIL))
+        .limit(1),
+    ]);
+
+    res.json({
+      settings,
+      owner: {
+        email: OWNER_EMAIL,
+        name: ownerRows[0]?.name ?? 'Proprietário Via_texto',
+        mfaEnabled: Boolean(ownerRows[0]?.mfaEnabled),
+        createdAt: ownerRows[0]?.createdAt ?? null,
+        lastSeenAt: ownerRows[0]?.lastSeenAt ?? null,
+        provisioned: Boolean(ownerRows[0]),
+      },
+    });
+  } catch (err) {
+    console.error('[Via_texto Admin] GET /api/admin/settings failed:', err);
+    res.status(500).json({ error: 'Erro ao carregar configurações globais da plataforma.' });
+  }
+});
+
+app.put('/api/admin/settings', requireOwnerMfa, async (req: AuthedRequest, res) => {
+  try {
+    const body = req.body ?? {};
+    const updated = await updatePlatformSettings(req.user!.id, {
+      allowNewSignups:
+        typeof body.allowNewSignups === 'boolean' ? body.allowNewSignups : undefined,
+      mentorAiEnabled:
+        typeof body.mentorAiEnabled === 'boolean' ? body.mentorAiEnabled : undefined,
+      maintenanceMode:
+        typeof body.maintenanceMode === 'boolean' ? body.maintenanceMode : undefined,
+      maintenanceMessage:
+        typeof body.maintenanceMessage === 'string' ? body.maintenanceMessage : undefined,
+      announcementBanner:
+        typeof body.announcementBanner === 'string' ? body.announcementBanner : undefined,
+      announcementTone:
+        body.announcementTone === 'info' ||
+        body.announcementTone === 'warning' ||
+        body.announcementTone === 'success'
+          ? body.announcementTone
+          : undefined,
+      defaultFreeTrialDays:
+        typeof body.defaultFreeTrialDays === 'number' ? body.defaultFreeTrialDays : undefined,
+    });
+    res.json({ ok: true, settings: updated });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Erro ao atualizar configurações da plataforma.';
+    res.status(400).json({ error: msg });
+  }
+});
+
+app.get('/api/admin/logs', requireAdminMfa, async (req, res) => {
+  try {
+    const search = typeof req.query.q === 'string' ? req.query.q : '';
+    const eventType = typeof req.query.type === 'string' ? req.query.type : 'all';
+    const limit = Number(req.query.limit) || 80;
+    const logs = await queryAdminLogs({ search, eventType, limit });
+    res.json({ logs });
+  } catch (err) {
+    console.error('[Via_texto Admin] GET /api/admin/logs failed:', err);
+    res.status(500).json({ error: 'Erro ao consultar os logs administrativos.' });
+  }
+});
+
+// ============================================================================
 // SERVER STARTUP (UNIFIED HTTP + WEBSOCKET + VITE/STATIC ON process.env.PORT)
 // ============================================================================
 async function startServer(): Promise<void> {
   const httpServer = http.createServer(app);
 
-  // Attach Yjs CRDT + Live Room Events + Gemini Live Voice WebSocket on the same HTTP server port
+  // Attach Yjs CRDT + Live Room Events WebSocket on the same HTTP server port
   attachWebSocketServer(httpServer);
 
-  const { createServer: createViteServer } = await import('vite');
-  const vite = await createViteServer({
-    server: { middlewareMode: true, hmr: false, allowedHosts: true },
-    appType: 'spa',
-  });
-  app.use(vite.middlewares);
+  const distDir = path.resolve(process.cwd(), 'dist');
+  const distIndexPath = path.join(distDir, 'index.html');
+  const isProduction = process.env.NODE_ENV === 'production' && fs.existsSync(distIndexPath);
+
+  if (isProduction) {
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      })
+    );
+    app.use('/assets', (_req, res) => {
+      res.status(404).end();
+    });
+    app.use(
+      express.static(distDir, {
+        index: false,
+        maxAge: '1h',
+      })
+    );
+    app.use('/api', (_req, res) => {
+      res.status(404).json({ error: 'Rota não encontrada.' });
+    });
+    app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(distIndexPath);
+    });
+    console.log('[Via_texto] Running in production static mode from dist/');
+  } else {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true, hmr: false, allowedHosts: true as const },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+    console.log('[Via_texto] Running in Vite middleware mode');
+  }
 
   const port = Number(process.env.PORT) || 3000;
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`[Via_texto] Unified HTTP + WebSocket server running on http://0.0.0.0:${port}`);
   });
+
+  // Graceful shutdown for Docker Compose / VPS restarts without abrupt dropped writes
+  let shuttingDown = false;
+  const shutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`[Via_texto] Received ${signal}, shutting down gracefully...`);
+    const forceTimer = setTimeout(() => {
+      console.error('[Via_texto] Forced exit after shutdown timeout');
+      process.exit(1);
+    }, 10000);
+    forceTimer.unref();
+
+    httpServer.close(() => {
+      pool
+        .end()
+        .catch(() => {})
+        .finally(() => {
+          console.log('[Via_texto] HTTP server and PostgreSQL pool closed cleanly.');
+          process.exit(0);
+        });
+    });
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 startServer().catch((err) => {

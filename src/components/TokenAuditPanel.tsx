@@ -44,7 +44,6 @@ type ModelFilter = 'all' | 'flash_lite' | 'flash_reasoning';
 const CATEGORY_LABELS: Record<TokenAuditModelCategory, string> = {
   flash_lite: 'Flash Lite',
   flash_reasoning: 'Flash c/ Raciocínio',
-  live_voice: 'Voz Live',
   embedding: 'Embeddings',
   other: 'Outro',
 };
@@ -53,7 +52,6 @@ const OPERATION_LABELS: Record<string, string> = {
   chat: 'Chat Mentor',
   kb_chat: 'Chat Base RAG',
   analyze_scene: 'Análise de Cena',
-  live_voice: 'Mentor por Voz',
   embedding: 'Embedding Busca',
 };
 
@@ -117,7 +115,7 @@ export function TokenAuditPanel({
     () =>
       report.monthly.map((m) => ({
         ...m,
-        auxiliaryTokens: m.liveVoiceTokens + m.embeddingTokens,
+        auxiliaryTokens: m.embeddingTokens,
       })),
     [report.monthly]
   );
@@ -151,7 +149,6 @@ export function TokenAuditPanel({
       'Flash c/ Raciocínio (Tokens)',
       'Flash c/ Raciocínio (Chamadas)',
       'Tokens de Raciocínio',
-      'Voz Live (Tokens)',
       'Embeddings (Tokens)',
       'Total Tokens',
       `Custo Estimado (${currency})`,
@@ -166,7 +163,6 @@ export function TokenAuditPanel({
       u.flashReasoningTokens,
       u.flashReasoningCalls,
       u.thinkingTokens,
-      u.liveVoiceTokens,
       u.embeddingTokens,
       u.totalTokens,
       currency === 'BRL'
@@ -375,7 +371,7 @@ export function TokenAuditPanel({
                 onChange={(e) => setIncludeAuxiliaryInBar(e.target.checked)}
                 className="accent-[#9A6B2F] dark:accent-[#D4A862] cursor-pointer"
               />
-              <span>Exibir Voz/Embeddings</span>
+              <span>Exibir Embeddings</span>
             </label>
           </div>
 
@@ -437,7 +433,7 @@ export function TokenAuditPanel({
                           </div>
                           {includeAuxiliaryInBar && (
                             <div className="flex items-center justify-between gap-4">
-                              <span style={{ color: palette.auxiliary }}>Voz + Embeddings:</span>
+                              <span style={{ color: palette.auxiliary }}>Embeddings:</span>
                               <span>{formatTokens(row.auxiliaryTokens)}</span>
                             </div>
                           )}
@@ -477,7 +473,7 @@ export function TokenAuditPanel({
                 {includeAuxiliaryInBar && (
                   <Bar
                     dataKey="auxiliaryTokens"
-                    name="Voz Live / Embeddings"
+                    name="Embeddings"
                     fill={palette.auxiliary}
                     radius={[3, 3, 0, 0]}
                     maxBarSize={32}
@@ -658,7 +654,7 @@ export function TokenAuditPanel({
           <div className="px-6 py-8 text-xs text-[#78746A] dark:text-[#847F75]">
             {hasAnyUsage
               ? 'Nenhum usuário encontrado com os filtros aplicados.'
-              : 'Nenhum consumo de tokens registrado ainda. Assim que um roteirista usar o Mentor IA (chat ou análise de cena), a Busca Semântica ou o Mentor por Voz, os números aparecerão aqui em tempo real.'}
+              : 'Nenhum consumo de tokens registrado ainda. Assim que um roteirista usar o Mentor IA (chat ou análise de cena) ou a Busca Semântica, os números aparecerão aqui em tempo real.'}
           </div>
         ) : (
           <div className="overflow-x-auto">

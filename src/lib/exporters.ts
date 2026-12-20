@@ -6,6 +6,14 @@ import {
   Paragraph,
   TextRun,
   AlignmentType,
+  Header,
+  PageNumber,
+  PageBreak,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  BorderStyle,
   convertInchesToTwip,
 } from 'docx';
 import type { ParsedScriptBlock } from './fountainUtils';
@@ -17,6 +25,24 @@ const vfs = (pdfFonts as any)?.pdfMake?.vfs || (pdfFonts as any)?.vfs || pdfFont
 if (vfs) {
   (pdfMake as any).vfs = vfs;
 }
+
+// Register built-in PDF Standard 14 Courier (industry-standard 12pt monospaced screenplay font)
+// alongside Roboto (used by Admin reports). Works 100% offline and supports all Portuguese accents.
+(pdfMake as any).fonts = {
+  ...((pdfMake as any).fonts || {}),
+  Roboto: {
+    normal: 'Roboto-Regular.ttf',
+    bold: 'Roboto-Medium.ttf',
+    italics: 'Roboto-Italic.ttf',
+    bolditalics: 'Roboto-MediumItalic.ttf',
+  },
+  Courier: {
+    normal: 'Courier',
+    bold: 'Courier-Bold',
+    italics: 'Courier-Oblique',
+    bolditalics: 'Courier-BoldOblique',
+  },
+};
 
 function sanitizeFilename(name: string): string {
   return (
@@ -40,8 +66,82 @@ function triggerBlobDownload(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+interface DialogueSpeechGroup {
+  character: string;
+  items: Array<{ blockType: 'parenthetical' | 'dialogue'; text: string }>;
+}
+
+type ExportUnit =
+  | { kind: 'block'; block: ParsedScriptBlock }
+  | { kind: 'speech'; speech: DialogueSpeechGroup }
+  | { kind: 'dual'; left: DialogueSpeechGroup; right: DialogueSpeechGroup };
+
+function isDualDialogueCharacter(text: string): boolean {
+  return /\^\s*$/.test(text.trim());
+}
+
+function stripDualMarker(text: string): string {
+  return text.trim().replace(/\s*\^\s*$/, '').trim();
+}
+
+function wrapParenthetical(text: string): string {
+  const t = text.trim();
+  const withStart = t.startsWith('(') ? t : `(${t}`;
+  return withStart.endsWith(')') ? withStart : `${withStart})`;
+}
+
 /**
- * Exports formatted screenplay to US Letter PDF with industry margins & indents via pdfmake.
+ * Groups consecutive character/parenthetical/dialogue blocks into cohesive speech units
+ * and pairs Fountain dual-dialogue cues (second character ending with "^") side-by-side.
+ */
+function buildExportUnits(blocks: ParsedScriptBlock[]): ExportUnit[] {
+  const clean = blocks.filter((b) => b.text.trim().length > 0);
+  const units: ExportUnit[] = [];
+  let i = 0;
+
+  while (i < clean.length) {
+    const b = clean[i];
+    if (b.blockType !== 'character') {
+      units.push({ kind: 'block', block: b });
+      i += 1;
+      continue;
+    }
+
+    const speech: DialogueSpeechGroup = {
+      character: stripDualMarker(b.text),
+      items: [],
+    };
+    i += 1;
+
+    while (
+      i < clean.length &&
+      (clean[i].blockType === 'parenthetical' || clean[i].blockType === 'dialogue')
+    ) {
+      speech.items.push({
+        blockType: clean[i].blockType as 'parenthetical' | 'dialogue',
+        text: clean[i].text.trim(),
+      });
+      i += 1;
+    }
+
+    const prev = units[units.length - 1];
+    if (isDualDialogueCharacter(b.text) && prev && prev.kind === 'speech') {
+      units[units.length - 1] = {
+        kind: 'dual',
+        left: prev.speech,
+        right: speech,
+      };
+    } else {
+      units.push({ kind: 'speech', speech });
+    }
+  }
+
+  return units;
+}
+
+/**
+ * Exports formatted screenplay to US Letter PDF in authentic Courier 12pt with
+ * industry margins, orphan/widow speech protection, and side-by-side dual dialogue.
  */
 export function exportScreenplayToPdf(params: {
   title: string;
@@ -56,10 +156,10 @@ export function exportScreenplayToPdf(params: {
       text: params.title.toUpperCase(),
       alignment: 'center',
       bold: true,
-      fontSize: 15,
+      fontSize: 14,
       margin: [0, 0, 0, 14],
     },
-    { text: 'Escrito por', alignment: 'center', fontSize: 11, margin: [0, 0, 0, 6] },
+    { text: 'Escrito por', alignment: 'center', fontSize: 12, margin: [0, 0, 0, 6] },
     { text: params.authorName, alignment: 'center', fontSize: 12, margin: [0, 0, 0, 24] },
     ...(params.logline
       ? [
@@ -67,7 +167,7 @@ export function exportScreenplayToPdf(params: {
             text: params.logline,
             alignment: 'center',
             italics: true,
-            fontSize: 10,
+            fontSize: 11,
             margin: [48, 12, 48, 0],
             color: '#444444',
           },
@@ -76,55 +176,91 @@ export function exportScreenplayToPdf(params: {
     { text: '', pageBreak: 'after' },
   ];
 
-  // US Letter: 612pt wide. Left 108pt (1.5"), Right/Top/Bottom 72pt (1.0")
-  for (const b of params.blocks) {
-    const text = b.text.trim();
-    if (!text) continue;
-
-    switch (b.blockType) {
-      case 'sceneHeading':
-        content.push({
-          text: text.toUpperCase(),
-          bold: true,
-          margin: [0, 14, 0, 6],
-        });
-        break;
-      case 'action':
-        content.push({
-          text,
-          margin: [0, 0, 0, 8],
-        });
-        break;
-      case 'character':
-        content.push({
-          text: text.toUpperCase(),
-          bold: true,
-          margin: [158, 10, 0, 0],
-        });
-        break;
-      case 'parenthetical': {
-        const wrapped = text.startsWith('(') ? text : `(${text})`;
-        content.push({
-          text: wrapped.endsWith(')') ? wrapped : `${wrapped})`,
+  const renderSpeechNodes = (speech: DialogueSpeechGroup, isDualColumn: boolean) => {
+    const nodes: any[] = [
+      {
+        text: speech.character.toUpperCase(),
+        bold: true,
+        alignment: isDualColumn ? 'center' : 'left',
+        margin: isDualColumn ? [0, 0, 0, 0] : [144, 10, 0, 0],
+        keepWithNext: true,
+      },
+    ];
+    for (const item of speech.items) {
+      if (item.blockType === 'parenthetical') {
+        nodes.push({
+          text: wrapParenthetical(item.text),
           italics: true,
-          margin: [115, 0, 100, 0],
+          margin: isDualColumn ? [12, 0, 12, 0] : [108, 0, 96, 0],
+          keepWithNext: true,
         });
-        break;
+      } else {
+        nodes.push({
+          text: item.text,
+          margin: isDualColumn ? [0, 0, 0, 4] : [72, 0, 72, 6],
+        });
       }
-      case 'dialogue':
+    }
+    return nodes;
+  };
+
+  // US Letter: 612pt wide. Left 108pt (1.5"), Right/Top/Bottom 72pt (1.0")
+  const units = buildExportUnits(params.blocks);
+  for (const unit of units) {
+    if (unit.kind === 'block') {
+      const text = unit.block.text.trim();
+      if (!text) continue;
+      if (unit.block.blockType === 'sceneHeading') {
+        content.push({
+          text: text.toUpperCase(),
+          bold: true,
+          margin: [0, 16, 0, 8],
+          keepWithNext: true,
+        });
+      } else if (unit.block.blockType === 'action') {
         content.push({
           text,
-          margin: [72, 0, 72, 6],
+          margin: [0, 0, 0, 10],
         });
-        break;
-      case 'transition':
+      } else if (unit.block.blockType === 'transition') {
         content.push({
           text: text.toUpperCase(),
           alignment: 'right',
           bold: true,
-          margin: [220, 10, 0, 10],
+          margin: [220, 10, 0, 12],
         });
-        break;
+      } else if (unit.block.blockType === 'parenthetical') {
+        content.push({
+          text: wrapParenthetical(text),
+          italics: true,
+          margin: [108, 0, 96, 0],
+          keepWithNext: true,
+        });
+      } else if (unit.block.blockType === 'dialogue') {
+        content.push({
+          text,
+          margin: [72, 0, 72, 6],
+        });
+      }
+    } else if (unit.kind === 'speech') {
+      const nodes = renderSpeechNodes(unit.speech, false);
+      const totalChars = unit.speech.items.reduce((acc, it) => acc + it.text.length, 0);
+      // Keep short/medium speeches intact on a single page (never orphan character cue or split short speech)
+      if (totalChars <= 520) {
+        content.push({ stack: nodes, unbreakable: true });
+      } else {
+        content.push(...nodes);
+      }
+    } else {
+      content.push({
+        columns: [
+          { width: '48%', stack: renderSpeechNodes(unit.left, true) },
+          { width: '4%', text: '' },
+          { width: '48%', stack: renderSpeechNodes(unit.right, true) },
+        ],
+        margin: [0, 10, 0, 10],
+        unbreakable: true,
+      });
     }
   }
 
@@ -132,19 +268,20 @@ export function exportScreenplayToPdf(params: {
     pageSize: 'LETTER',
     pageMargins: [108, 72, 72, 72],
     defaultStyle: {
-      font: 'Roboto',
-      fontSize: 11,
-      lineHeight: 1.25,
+      font: 'Courier',
+      fontSize: 12,
+      lineHeight: 1.0,
       color: '#111111',
     },
     header: (currentPage: number) => {
       if (currentPage <= 1) return null;
       return {
         text: `${currentPage - 1}.`,
+        font: 'Courier',
         alignment: 'right',
         margin: [0, 36, 72, 0],
-        fontSize: 10,
-        color: '#444444',
+        fontSize: 12,
+        color: '#222222',
       };
     },
     content,
@@ -154,17 +291,29 @@ export function exportScreenplayToPdf(params: {
 }
 
 /**
- * Exports formatted screenplay to Word .docx (Courier Prime 12pt with industry indents) via docx.
+ * Exports formatted screenplay to Word .docx (Courier Prime 12pt, industry indents,
+ * header page numbering from page 2, keepNext orphan protection, and dual dialogue).
  */
 export async function exportScreenplayToDocx(params: {
   title: string;
   authorName: string;
   blocks: ParsedScriptBlock[];
 }): Promise<void> {
-  const paragraphs: Paragraph[] = [
+  const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const noBorders = {
+    top: noBorder,
+    bottom: noBorder,
+    left: noBorder,
+    right: noBorder,
+    insideHorizontal: noBorder,
+    insideVertical: noBorder,
+  };
+
+  const bodyElements: Array<Paragraph | Table> = [
+    // Title page
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { before: 1200, after: 200 },
+      spacing: { before: 3200, after: 280 },
       children: [
         new TextRun({
           text: params.title.toUpperCase(),
@@ -176,82 +325,178 @@ export async function exportScreenplayToDocx(params: {
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { after: 600 },
+      spacing: { after: 120 },
       children: [
         new TextRun({
-          text: `Escrito por ${params.authorName}`,
+          text: 'Escrito por',
           font: 'Courier Prime',
           size: 24,
         }),
       ],
     }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { after: 600 },
+      children: [
+        new TextRun({
+          text: params.authorName,
+          font: 'Courier Prime',
+          size: 24,
+        }),
+      ],
+    }),
+    new Paragraph({
+      children: [new PageBreak()],
+    }),
   ];
 
-  for (const b of params.blocks) {
-    const text = b.text.trim();
-    if (!text) continue;
+  const makeSpeechParagraphs = (speech: DialogueSpeechGroup, isDualColumn: boolean): Paragraph[] => {
+    const out: Paragraph[] = [
+      new Paragraph({
+        alignment: isDualColumn ? AlignmentType.CENTER : AlignmentType.LEFT,
+        indent: isDualColumn ? undefined : { left: convertInchesToTwip(2.2) },
+        spacing: { before: isDualColumn ? 60 : 180, after: 0 },
+        keepNext: true,
+        children: [
+          new TextRun({
+            text: speech.character.toUpperCase(),
+            font: 'Courier Prime',
+            size: 24,
+            bold: true,
+          }),
+        ],
+      }),
+    ];
 
-    if (b.blockType === 'sceneHeading') {
-      paragraphs.push(
-        new Paragraph({
-          spacing: { before: 240, after: 120 },
-          children: [
-            new TextRun({
-              text: text.toUpperCase(),
-              font: 'Courier Prime',
-              size: 24,
-              bold: true,
+    for (let idx = 0; idx < speech.items.length; idx++) {
+      const item = speech.items[idx];
+      const isLast = idx === speech.items.length - 1;
+      if (item.blockType === 'parenthetical') {
+        out.push(
+          new Paragraph({
+            indent: isDualColumn
+              ? { left: convertInchesToTwip(0.25), right: convertInchesToTwip(0.2) }
+              : { left: convertInchesToTwip(1.6), right: convertInchesToTwip(1.4) },
+            spacing: { before: 0, after: 0 },
+            keepNext: true,
+            children: [
+              new TextRun({
+                text: wrapParenthetical(item.text),
+                font: 'Courier Prime',
+                size: 24,
+                italics: true,
+              }),
+            ],
+          })
+        );
+      } else {
+        out.push(
+          new Paragraph({
+            indent: isDualColumn
+              ? { left: convertInchesToTwip(0.05), right: convertInchesToTwip(0.1) }
+              : { left: convertInchesToTwip(1.0), right: convertInchesToTwip(1.0) },
+            spacing: { before: 0, after: isLast ? 120 : 60 },
+            keepLines: true,
+            children: [new TextRun({ text: item.text, font: 'Courier Prime', size: 24 })],
+          })
+        );
+      }
+    }
+
+    return out;
+  };
+
+  const units = buildExportUnits(params.blocks);
+  for (const unit of units) {
+    if (unit.kind === 'block') {
+      const text = unit.block.text.trim();
+      if (!text) continue;
+      if (unit.block.blockType === 'sceneHeading') {
+        bodyElements.push(
+          new Paragraph({
+            spacing: { before: 240, after: 120 },
+            keepNext: true,
+            children: [
+              new TextRun({
+                text: text.toUpperCase(),
+                font: 'Courier Prime',
+                size: 24,
+                bold: true,
+              }),
+            ],
+          })
+        );
+      } else if (unit.block.blockType === 'action') {
+        bodyElements.push(
+          new Paragraph({
+            spacing: { after: 140 },
+            children: [new TextRun({ text, font: 'Courier Prime', size: 24 })],
+          })
+        );
+      } else if (unit.block.blockType === 'transition') {
+        bodyElements.push(
+          new Paragraph({
+            alignment: AlignmentType.RIGHT,
+            spacing: { before: 180, after: 180 },
+            children: [
+              new TextRun({
+                text: text.toUpperCase(),
+                font: 'Courier Prime',
+                size: 24,
+                bold: true,
+              }),
+            ],
+          })
+        );
+      } else if (unit.block.blockType === 'parenthetical') {
+        bodyElements.push(
+          new Paragraph({
+            indent: { left: convertInchesToTwip(1.6), right: convertInchesToTwip(1.4) },
+            spacing: { before: 0, after: 0 },
+            keepNext: true,
+            children: [
+              new TextRun({
+                text: wrapParenthetical(text),
+                font: 'Courier Prime',
+                size: 24,
+                italics: true,
+              }),
+            ],
+          })
+        );
+      } else if (unit.block.blockType === 'dialogue') {
+        bodyElements.push(
+          new Paragraph({
+            indent: { left: convertInchesToTwip(1.0), right: convertInchesToTwip(1.0) },
+            spacing: { before: 0, after: 120 },
+            keepLines: true,
+            children: [new TextRun({ text, font: 'Courier Prime', size: 24 })],
+          })
+        );
+      }
+    } else if (unit.kind === 'speech') {
+      bodyElements.push(...makeSpeechParagraphs(unit.speech, false));
+    } else {
+      bodyElements.push(
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: noBorders,
+          rows: [
+            new TableRow({
+              cantSplit: true,
+              children: [
+                new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  borders: noBorders,
+                  children: makeSpeechParagraphs(unit.left, true),
+                }),
+                new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  borders: noBorders,
+                  children: makeSpeechParagraphs(unit.right, true),
+                }),
+              ],
             }),
-          ],
-        })
-      );
-    } else if (b.blockType === 'action') {
-      paragraphs.push(
-        new Paragraph({
-          spacing: { after: 140 },
-          children: [new TextRun({ text, font: 'Courier Prime', size: 24 })],
-        })
-      );
-    } else if (b.blockType === 'character') {
-      paragraphs.push(
-        new Paragraph({
-          indent: { left: convertInchesToTwip(2.2) },
-          spacing: { before: 180, after: 0 },
-          children: [
-            new TextRun({ text: text.toUpperCase(), font: 'Courier Prime', size: 24 }),
-          ],
-        })
-      );
-    } else if (b.blockType === 'parenthetical') {
-      const wrapped = text.startsWith('(') ? text : `(${text})`;
-      paragraphs.push(
-        new Paragraph({
-          indent: { left: convertInchesToTwip(1.6), right: convertInchesToTwip(1.4) },
-          spacing: { before: 0, after: 0 },
-          children: [
-            new TextRun({
-              text: wrapped.endsWith(')') ? wrapped : `${wrapped})`,
-              font: 'Courier Prime',
-              size: 24,
-            }),
-          ],
-        })
-      );
-    } else if (b.blockType === 'dialogue') {
-      paragraphs.push(
-        new Paragraph({
-          indent: { left: convertInchesToTwip(1.0), right: convertInchesToTwip(1.0) },
-          spacing: { before: 0, after: 120 },
-          children: [new TextRun({ text, font: 'Courier Prime', size: 24 })],
-        })
-      );
-    } else if (b.blockType === 'transition') {
-      paragraphs.push(
-        new Paragraph({
-          alignment: AlignmentType.RIGHT,
-          spacing: { before: 180, after: 180 },
-          children: [
-            new TextRun({ text: text.toUpperCase(), font: 'Courier Prime', size: 24 }),
           ],
         })
       );
@@ -262,16 +507,42 @@ export async function exportScreenplayToDocx(params: {
     sections: [
       {
         properties: {
+          titlePage: true,
           page: {
+            size: {
+              width: convertInchesToTwip(8.5),
+              height: convertInchesToTwip(11),
+            },
             margin: {
               top: convertInchesToTwip(1),
               bottom: convertInchesToTwip(1),
               left: convertInchesToTwip(1.5),
               right: convertInchesToTwip(1),
+              header: convertInchesToTwip(0.5),
+            },
+            pageNumbers: {
+              start: 0,
             },
           },
         },
-        children: paragraphs,
+        headers: {
+          first: new Header({ children: [] }),
+          default: new Header({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                children: [
+                  new TextRun({
+                    children: [PageNumber.CURRENT, '.'],
+                    font: 'Courier Prime',
+                    size: 24,
+                  }),
+                ],
+              }),
+            ],
+          }),
+        },
+        children: bodyElements,
       },
     ],
   });
@@ -554,7 +825,7 @@ export function exportInvestorLaunchPdf(options?: {
                   },
                   {
                     text:
-                      'Edição cinematográfica em tempo real com resiliência offline-first, mentoria dramatúrgica por voz e texto, painéis modulares profissionais e base de conhecimento conectada ao Google Drive.',
+                      'Edição cinematográfica em tempo real com resiliência offline-first, mentoria dramatúrgica em texto, painéis modulares profissionais e base de conhecimento conectada ao Google Drive.',
                     fontSize: 10,
                     color: '#B5B0A6',
                     lineHeight: 1.5,
@@ -634,7 +905,7 @@ export function exportInvestorLaunchPdf(options?: {
       },
       {
         text:
-          'A indústria global de séries, cinema e conteúdo original para streaming expandiu drasticamente o volume de salas de roteiro distribuídas. Contudo, a etapa mais estratégica de qualquer obra audiovisual — o roteiro — permanece presa entre softwares legados de desktop criados na década de 1990 (sem colaboração fluida nem inteligência narrativa) e editores genéricos na nuvem que destroem a paginação cinematográfica. O Via_texto inaugura uma categoria integrada: um estúdio de escrita padrão indústria, colaborativo em tempo real, ancorado na base documental privada de cada produtora e assistido por mentoria dramatúrgica em voz e texto.',
+          'A indústria global de séries, cinema e conteúdo original para streaming expandiu drasticamente o volume de salas de roteiro distribuídas. Contudo, a etapa mais estratégica de qualquer obra audiovisual — o roteiro — permanece presa entre softwares legados de desktop criados na década de 1990 (sem colaboração fluida nem inteligência narrativa) e editores genéricos na nuvem que destroem a paginação cinematográfica. O Via_texto inaugura uma categoria integrada: um estúdio de escrita padrão indústria, colaborativo em tempo real, ancorado na base documental privada de cada produtora e assistido por mentoria dramatúrgica em texto.',
         fontSize: 10,
         color: MUTED,
         lineHeight: 1.55,
@@ -718,7 +989,7 @@ export function exportInvestorLaunchPdf(options?: {
                   'Colaboração simultânea em tempo real (Yjs CRDT) com cursores ao vivo, comentários por cena e snapshots versionados.',
                   'Formatação automática padrão indústria (Courier Prime 12pt) com interoperabilidade total em .fdx, .fountain, .pdf e .docx.',
                   'Base de Conhecimento própria conectada ao Google Drive pessoal ou da produtora, com proteção autoral rigorosa.',
-                  'Mentor dramatúrgico por voz ao vivo e texto que analisa ritmo, conflito e subtexto diretamente na cena ativa.',
+                  'Mentor dramatúrgico em texto que analisa ritmo, conflito e subtexto diretamente na cena ativa.',
                 ],
                 color: MUTED,
                 fontSize: 9.5,
@@ -816,13 +1087,13 @@ export function exportInvestorLaunchPdf(options?: {
             margin: [0, 0, 0, 8],
           },
           {
-            text: '03. Mentoria Dramatúrgica Invisível por Voz ao Vivo e Texto',
+            text: '03. Mentoria Dramatúrgica Invisível em Texto',
             bold: true,
             fontSize: 10.5,
             margin: [0, 4, 0, 2],
           },
           {
-            text: 'Canal bidirecional de áudio em tempo real e análise textual sob demanda ancorados na cena ativa para debater subtexto, curva dramática e ritmo sem tirar o escritor do fluxo.',
+            text: 'Chat dramatúrgico sob demanda e análise profunda ancorados na cena ativa para debater subtexto, curva dramática e ritmo sem tirar o escritor do fluxo.',
             color: MUTED,
             margin: [0, 0, 0, 8],
           },
@@ -876,7 +1147,7 @@ export function exportInvestorLaunchPdf(options?: {
               { text: 'Parcial', alignment: 'center', color: MUTED, margin: [5, 5, 5, 5] },
             ],
             [
-              { text: 'Mentor Dramatúrgico por Voz ao Vivo + RAG Drive', margin: [5, 5, 5, 5] },
+              { text: 'Mentor Dramatúrgico IA + RAG Drive', margin: [5, 5, 5, 5] },
               { text: 'Integrado', bold: true, color: BRONZE, alignment: 'center', margin: [5, 5, 5, 5] },
               { text: 'Inexistente', alignment: 'center', color: MUTED, margin: [5, 5, 5, 5] },
               { text: 'Genérico', alignment: 'center', color: MUTED, margin: [5, 5, 5, 5] },
@@ -939,7 +1210,7 @@ export function exportInvestorLaunchPdf(options?: {
               { text: 'Via_texto Pro\n(Carro-Chefe)', bold: true, fillColor: '#121215', color: '#F5F2EB', margin: [6, 7, 6, 7] },
               { text: 'R$ 45,00 / mês', bold: true, fillColor: '#121215', color: '#D4A862', margin: [6, 7, 6, 7] },
               {
-                text: 'Showrunners e profissionais. Mentor por Voz ao Vivo, Base de Conhecimento RAG no Drive, snapshots ilimitados e inteligência narrativa completa.',
+                text: 'Showrunners e profissionais. Análise Profunda de Cena com Mentor IA, Base de Conhecimento RAG no Drive, snapshots ilimitados e inteligência narrativa completa.',
                 fillColor: '#121215',
                 color: '#DCD7CC',
                 margin: [6, 7, 6, 7],
@@ -1145,7 +1416,7 @@ export function exportInvestorLaunchPdf(options?: {
               { text: 'Engenharia, Produto & IA', bold: true, margin: [6, 7, 6, 7] },
               { text: '45%', bold: true, color: BRONZE, alignment: 'right', margin: [6, 7, 6, 7] },
               {
-                text: 'Evolução do editor CRDT, suíte de pré-produção, otimização de latência do Mentor por Voz e apps nativos complementares.',
+                text: 'Evolução do editor CRDT, suíte de pré-produção, aprimoramento do Mentor Dramatúrgico IA e apps nativos complementares.',
                 color: MUTED,
                 margin: [6, 7, 6, 7],
               },
@@ -1212,7 +1483,7 @@ export function exportInvestorLaunchPdf(options?: {
                   },
                   {
                     text:
-                      'O produto já está operacional com autenticação Google, colaboração simultânea CRDT, painéis dimensionáveis, Base de Conhecimento conectada ao Google Drive e Mentor Dramatúrgico por Voz ao Vivo. Agende uma sessão com a equipe fundadora para acessar nosso data room completo e o plano financeiro detalhado.',
+                      'O produto já está operacional com autenticação Google, colaboração simultânea CRDT, painéis dimensionáveis, Base de Conhecimento conectada ao Google Drive e Mentor Dramatúrgico IA em texto. Agende uma sessão com a equipe fundadora para acessar nosso data room completo e o plano financeiro detalhado.',
                     fontSize: 9.5,
                     color: '#C7C2B8',
                     lineHeight: 1.5,

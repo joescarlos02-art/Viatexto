@@ -6,8 +6,51 @@ import { adminAuth } from '../src/lib/firebase-admin.ts';
 import { db } from '../src/db/index.ts';
 import { scriptMembers, scripts, users } from '../src/db/schema.ts';
 import { createSampleScriptForUser, logAdminEvent } from './db.ts';
+import { getPlatformSettings } from './platformSettings.ts';
 
 authenticator.options = { window: 1 };
+
+export class AccountSuspendedError extends Error {
+  public readonly code = 'ACCOUNT_SUSPENDED';
+  public readonly reason: string;
+
+  constructor(reason?: string | null) {
+    const cleanReason =
+      (reason || '').trim() || 'Esta conta está suspensa pela administração da plataforma Via_texto.';
+    super(cleanReason);
+    this.name = 'AccountSuspendedError';
+    this.reason = cleanReason;
+  }
+}
+
+export class SignupsDisabledError extends Error {
+  public readonly code = 'SIGNUPS_DISABLED';
+
+  constructor() {
+    super(
+      'Novos cadastros estão temporariamente pausados pela administração da plataforma Via_texto.'
+    );
+    this.name = 'SignupsDisabledError';
+  }
+}
+
+const LAST_SEEN_THROTTLE_MS = 5 * 60 * 1000;
+const lastSeenCache = new Map<string, number>();
+
+function touchUserLastSeen(userId: string): void {
+  const nowMs = Date.now();
+  const prev = lastSeenCache.get(userId) ?? 0;
+  if (nowMs - prev < LAST_SEEN_THROTTLE_MS) return;
+  lastSeenCache.set(userId, nowMs);
+  const nowIso = new Date(nowMs).toISOString();
+  void db
+    .update(users)
+    .set({ lastSeenAt: nowIso })
+    .where(eq(users.id, userId))
+    .catch(() => {
+      // Non-fatal telemetry timestamp
+    });
+}
 
 const AVATAR_PALETTE = [
   '#2563EB',
@@ -132,11 +175,19 @@ export async function getOrCreateUser(params: {
     if (existingRows.length > 0) {
       const row = existingRows[0];
       const owner = isOwnerEmail(row.email);
-      let effectiveRole: 'admin' | 'writer' = row.role === 'admin' ? 'admin' : 'writer';
-      if (owner && effectiveRole !== 'admin') {
-        effectiveRole = 'admin';
-        await db.update(users).set({ role: 'admin' }).where(eq(users.id, row.id));
+      if (row.isSuspended && !owner) {
+        throw new AccountSuspendedError(row.suspendedReason);
       }
+      let effectiveRole: 'admin' | 'writer' = row.role === 'admin' ? 'admin' : 'writer';
+      if (owner && (effectiveRole !== 'admin' || row.isSuspended)) {
+        effectiveRole = 'admin';
+        await db
+          .update(users)
+          .set({ role: 'admin', isSuspended: false, suspendedReason: null })
+          .where(eq(users.id, row.id));
+      }
+      touchUserLastSeen(row.id);
+
       const planTier =
         row.planTier === 'writer' || row.planTier === 'pro' || row.planTier === 'studio'
           ? row.planTier
@@ -177,10 +228,14 @@ export async function getOrCreateUser(params: {
       };
     }
 
-    const totalUsersRows = await db.select({ cnt: count() }).from(users);
-    const totalUsers = Number(totalUsersRows[0]?.cnt ?? 0);
     const owner = isOwnerEmail(email);
-    const role: 'admin' | 'writer' = owner || totalUsers === 0 ? 'admin' : 'writer';
+    if (!owner) {
+      const settings = await getPlatformSettings();
+      if (!settings.allowNewSignups) {
+        throw new SignupsDisabledError();
+      }
+    }
+    const role: 'admin' | 'writer' = owner ? 'admin' : 'writer';
     const avatarColor = pickAvatarColor(email);
     const now = new Date().toISOString();
 
@@ -195,6 +250,8 @@ export async function getOrCreateUser(params: {
         avatarColor,
         mfaEnabled: false,
         mfaVerifiedUntil: null,
+        isSuspended: false,
+        lastSeenAt: now,
         createdAt: now,
       })
       .onConflictDoUpdate({
@@ -202,6 +259,7 @@ export async function getOrCreateUser(params: {
         set: {
           email,
           name: displayName.slice(0, 80),
+          lastSeenAt: now,
         },
       })
       .returning();
@@ -266,13 +324,17 @@ export async function getOrCreateUser(params: {
       },
     };
   } catch (error) {
+    if (error instanceof AccountSuspendedError || error instanceof SignupsDisabledError) {
+      throw error;
+    }
     console.error('[Via_texto Auth] Failed to sync user in Cloud SQL:', error);
     throw new Error('Não foi possível sincronizar o perfil do usuário.', { cause: error });
   }
 }
 
 export async function getUserFromBearerToken(
-  token: string | undefined | null
+  token: string | undefined | null,
+  options?: { rethrowPolicyErrors?: boolean }
 ): Promise<{ user: AuthUser; sampleScriptId?: string } | null> {
   if (!token) return null;
   const clean = token.startsWith('Bearer ') ? token.slice(7).trim() : token.trim();
@@ -287,6 +349,12 @@ export async function getUserFromBearerToken(
     });
     return synced;
   } catch (error) {
+    if (
+      options?.rethrowPolicyErrors &&
+      (error instanceof AccountSuspendedError || error instanceof SignupsDisabledError)
+    ) {
+      throw error;
+    }
     console.warn('[Via_texto Auth] Firebase ID token verification failed:', error);
     return null;
   }
@@ -317,7 +385,7 @@ export async function requireAuth(
 ): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
-    const result = await getUserFromBearerToken(authHeader);
+    const result = await getUserFromBearerToken(authHeader, { rethrowPolicyErrors: true });
     if (!result) {
       res
         .status(401)
@@ -328,6 +396,20 @@ export async function requireAuth(
     req.newlyCreatedSampleScriptId = result.sampleScriptId;
     next();
   } catch (error) {
+    if (error instanceof AccountSuspendedError) {
+      res.status(403).json({
+        code: error.code,
+        error: `Acesso suspenso: ${error.reason}`,
+      });
+      return;
+    }
+    if (error instanceof SignupsDisabledError) {
+      res.status(403).json({
+        code: error.code,
+        error: error.message,
+      });
+      return;
+    }
     console.error('[Via_texto Auth] requireAuth error:', error);
     res.status(500).json({ error: 'Erro ao validar a autenticação.' });
   }

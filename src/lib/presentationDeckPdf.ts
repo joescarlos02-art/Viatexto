@@ -151,7 +151,7 @@ export const DECK_PLANS = [
     target: 'Showrunners e roteiristas profissionais',
     highlight: true,
     bullets: [
-      'Mentor Dramatúrgico por Voz ao Vivo',
+      'Análise Profunda de Cena com Mentor IA',
       'Base de Conhecimento RAG no Drive',
       'Breakdown automático de elenco e locações',
       'Histórico completo de snapshots e revisões',
@@ -192,7 +192,7 @@ export const DECK_COMPARISON_ROWS = [
     generic: 'Dependente de rede',
   },
   {
-    criterion: 'Mentor Dramatúrgico por Voz ao Vivo + RAG Google Drive',
+    criterion: 'Mentor Dramatúrgico IA + RAG Google Drive',
     viaTexto: 'Integrado',
     legacy: 'Inexistente',
     generic: 'Genérico',
@@ -510,7 +510,7 @@ export async function exportProductPresentationPdf(options: DeckExportOptions): 
           margin: [0, 0, 0, 20],
         },
         {
-          text: 'Formatação cinematográfica automática em padrão US Letter, colaboração em tempo real offline-first, mentoria dramatúrgica por voz e base conectada ao Google Drive.',
+          text: 'Formatação cinematográfica automática em padrão US Letter, colaboração em tempo real offline-first, mentoria dramatúrgica em texto e base conectada ao Google Drive.',
           fontSize: 10.5,
           color: theme.darkSlideMuted,
           lineHeight: 1.55,
@@ -784,8 +784,8 @@ export async function exportProductPresentationPdf(options: DeckExportOptions): 
                   },
                   {
                     n: '03',
-                    t: 'Mentoria Dramatúrgica por Voz e Texto',
-                    d: 'Debata conflito, subtexto e curva dramática ao vivo sobre a cena ativa com base na biblioteca privada da sua produtora.',
+                    t: 'Mentoria Dramatúrgica em Texto',
+                    d: 'Debata conflito, subtexto e curva dramática em tempo real sobre a cena ativa com base na biblioteca privada da sua produtora.',
                   },
                   {
                     n: '04',
@@ -1210,8 +1210,8 @@ export async function exportProductPresentationPdf(options: DeckExportOptions): 
                       fillColor: theme.surface,
                       margin: [18, 18, 18, 18],
                       stack: [
-                        { text: 'MENTOR DRAMATÚRGICO AO VIVO', fontSize: 8.5, bold: true, color: theme.accent, margin: [0, 0, 0, 8] },
-                        { text: 'Conversa por Voz e Análise Textual na Cena Ativa', fontSize: 15, bold: true, color: theme.ink, margin: [0, 0, 0, 10] },
+                        { text: 'MENTOR DRAMATÚRGICO IA', fontSize: 8.5, bold: true, color: theme.accent, margin: [0, 0, 0, 8] },
+                        { text: 'Análise Textual e Consultoria na Cena Ativa', fontSize: 15, bold: true, color: theme.ink, margin: [0, 0, 0, 10] },
                         {
                           text: 'Em vez de gerar textos genéricos, o Mentor lê a cena que você está escrevendo e atua como um script doctor experiente:',
                           fontSize: 9.5,
@@ -1221,7 +1221,7 @@ export async function exportProductPresentationPdf(options: DeckExportOptions): 
                         },
                         {
                           ul: [
-                            'Diálogo por voz bidirecional em tempo real durante o brainstorming.',
+                            'Diálogo textual interativo durante o desenvolvimento e a reescrita da cena.',
                             'Diagnóstico de conflito dramático, objetivo de cena, virada e subtexto.',
                             'Sugestões de corte de ritmo e economia de falas sem alterar o estilo do autor.',
                             'Citações diretas dos seus manuais e bíblias indexados.',

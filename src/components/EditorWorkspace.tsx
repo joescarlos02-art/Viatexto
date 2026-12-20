@@ -47,7 +47,6 @@ import {
   MapPin,
   AlignLeft,
   Settings,
-  Mic,
   Type,
   HardDrive,
   Maximize2,
@@ -68,7 +67,7 @@ import {
   type WorkspaceDockLayout,
   type WorkspacePresetId,
 } from './PanelSplitter';
-import { apiFetch, getAuthToken } from '../lib/api';
+import { ApiError, apiFetch, getAuthToken } from '../lib/api';
 import { ScreenplayBlock, BLOCK_TYPE_META } from '../lib/screenplayExtension';
 import {
   parseFountainToBlocks,
@@ -92,7 +91,6 @@ import {
   type SceneBreakdownCard,
 } from '../lib/storyIntelligence';
 import { SceneCardsView, StoryIntelligenceView } from './StoryViews';
-import { LiveVoiceMentor } from './LiveVoiceMentor';
 import {
   initGoogleDriveAuth,
   connectGoogleDrive,
@@ -171,8 +169,6 @@ export function EditorWorkspace({
   const [pendingLocalSync, setPendingLocalSync] = useState(false);
   const [syncingLocalCache, setSyncingLocalCache] = useState(false);
   const [loadedFromCache, setLoadedFromCache] = useState(false);
-  const [liveMentorVoice, setLiveMentorVoice] = useState('Zephyr');
-  const [mentorMode, setMentorMode] = useState<'text' | 'voice'>('text');
 
   // Adobe-style resizable docked panel layout (persisted locally)
   const [dockLayout, setDockLayout] = useState<WorkspaceDockLayout>(() => loadSavedDockLayout());
@@ -243,6 +239,12 @@ export function EditorWorkspace({
     sceneHeading: 'Cena Inicial',
     sceneText: '',
   });
+  const [cursorBlockInfo, setCursorBlockInfo] = useState<{
+    blockType: ScreenplayBlockType;
+    text: string;
+    from: number;
+    to: number;
+  }>({ blockType: 'action', text: '', from: 0, to: 0 });
 
   // Collaboration & Offline-First sync state
   const [wsConnected, setWsConnected] = useState(false);
@@ -296,6 +298,7 @@ export function EditorWorkspace({
   const userEditedRef = useRef(false);
   const editorRef = useRef<ReturnType<typeof useEditor>>(null);
   const scriptRef = useRef<ScriptDetail | null>(null);
+  const serverUpdatedAtRef = useRef<string | null>(null);
   const offlineFirstEnabledRef = useRef(true);
   const localSaveTimerRef = useRef<number | null>(null);
   const saveMirrorTimerRef = useRef<number | null>(null);
@@ -504,6 +507,7 @@ export function EditorWorkspace({
         setSnapshots(snapRes.snapshots || cached.snapshots || []);
         setPendingLocalSync(true);
         setLoadedFromCache(false);
+        serverUpdatedAtRef.current = cached.baseUpdatedAt || scriptRes.script.updated_at || null;
       } else {
         setScript(scriptRes.script);
         setTitleInput(scriptRes.script.title);
@@ -511,6 +515,7 @@ export function EditorWorkspace({
         setComments(commentsRes.comments || []);
         setSnapshots(snapRes.snapshots || []);
         setLoadedFromCache(false);
+        serverUpdatedAtRef.current = scriptRes.script.updated_at || null;
 
         if (offlineFirstEnabledRef.current) {
           const saved = await cacheScriptDetail(scriptRes.script, {
@@ -609,7 +614,18 @@ export function EditorWorkspace({
           },
         });
 
-        if (result.failed === 0) {
+        if (result.conflicts > 0) {
+          setPendingLocalSync(false);
+          setLoadedFromCache(false);
+          if (!isLocalOfflineScriptId(scriptId)) {
+            collabResources.provider.connect();
+          }
+          pushToast(
+            'Mesclagem segura ativa',
+            'Havia edições mais recentes online. O texto do servidor foi preservado enquanto o CRDT mescla as duas versões.',
+            'warning'
+          );
+        } else if (result.failed === 0) {
           setPendingLocalSync(false);
           setLoadedFromCache(false);
           if (!isLocalOfflineScriptId(scriptId)) {
@@ -870,9 +886,16 @@ export function EditorWorkspace({
         },
       },
       onSelectionUpdate: ({ editor: ed }) => {
-        const current = (ed.state.selection.$from.parent.attrs.blockType as ScreenplayBlockType) || 'action';
+        const $from = ed.state.selection.$from;
+        const current = ($from.parent.attrs.blockType as ScreenplayBlockType) || 'action';
         setActiveBlockType(current);
         setActiveScene(getActiveSceneContext(ed));
+        setCursorBlockInfo({
+          blockType: current,
+          text: $from.parent.textContent || '',
+          from: $from.start(),
+          to: $from.end(),
+        });
       },
       onUpdate: ({ editor: ed, transaction }) => {
         const structure = analyzeScreenplayStructure(ed);
@@ -882,6 +905,13 @@ export function EditorWorkspace({
         setWordCount(structure.wordCount);
         setActiveScene(getActiveSceneContext(ed));
         setDocRevision((r) => r + 1);
+        const $from = ed.state.selection.$from;
+        setCursorBlockInfo({
+          blockType: ($from.parent.attrs.blockType as ScreenplayBlockType) || 'action',
+          text: $from.parent.textContent || '',
+          from: $from.start(),
+          to: $from.end(),
+        });
 
         // Only treat non-remote post-hydration changes as user edits
         const isRemoteYjs = Boolean(transaction?.getMeta('y-sync$'));
@@ -930,16 +960,23 @@ export function EditorWorkspace({
               setPendingLocalSync(!isOfflineOnly);
               return;
             }
-            apiFetch(`/api/scripts/${scriptId}${queryShareSuffix}`, {
+            apiFetch<{ updated_at?: string }>(`/api/scripts/${scriptId}${queryShareSuffix}`, {
               method: 'PATCH',
-              body: { contentFountain: fountain },
+              body: {
+                contentFountain: fountain,
+                baseUpdatedAt: serverUpdatedAtRef.current || undefined,
+              },
             })
-              .then(() => {
+              .then((res) => {
+                if (res?.updated_at) {
+                  serverUpdatedAtRef.current = res.updated_at;
+                }
                 if (offlineFirstEnabledRef.current) {
                   void saveLocalScriptAutosave(scriptId, {
                     content_fountain: fountain,
                     scene_count: structure.scenes.length,
                     page_count: structure.estimatedPages,
+                    baseUpdatedAt: res?.updated_at || serverUpdatedAtRef.current || undefined,
                     pendingSync: false,
                     fallbackDetail: currentScript || undefined,
                   }).then((saved) => {
@@ -950,7 +987,24 @@ export function EditorWorkspace({
                   setPendingLocalSync(false);
                 }
               })
-              .catch(() => {
+              .catch((err: unknown) => {
+                if (err instanceof ApiError && err.status === 409) {
+                  const serverUpdatedAt =
+                    typeof err.data?.serverScript?.updated_at === 'string'
+                      ? err.data.serverScript.updated_at
+                      : null;
+                  if (serverUpdatedAt) {
+                    serverUpdatedAtRef.current = serverUpdatedAt;
+                  }
+                  setPendingLocalSync(false);
+                  collabResources.provider.connect();
+                  pushToast(
+                    'Edição online preservada',
+                    'Detectamos alterações mais recentes no servidor. A sincronização em tempo real vai mesclar ambas as versões.',
+                    'warning'
+                  );
+                  return;
+                }
                 // Offline edits remain safely saved in IndexedDB (y-indexeddb + offlineCache)
                 setPendingLocalSync(true);
               });
@@ -1214,7 +1268,7 @@ export function EditorWorkspace({
     } catch (err: any) {
       if (isNetworkOfflineError(err)) {
         setPendingLocalSync(true);
-        pushToast('Título salvo no IndexedDB', 'Sincronização pendente até reconectar.', 'info');
+        pushToast('Título salvo localmente', 'Será sincronizado assim que a conexão voltar.', 'info');
       } else {
         pushToast('Erro ao renomear', err?.message, 'error');
       }
@@ -1250,8 +1304,8 @@ export function EditorWorkspace({
           localFolderActive
             ? 'Dados gerais do projeto atualizados em disco.'
             : standaloneLocal
-            ? 'Os dados do projeto foram gravados no IndexedDB.'
-            : 'Os dados do projeto foram gravados no IndexedDB e serão sincronizados ao reconectar.',
+            ? 'Os dados do projeto foram salvos neste dispositivo.'
+            : 'Os dados do projeto foram salvos localmente e serão sincronizados ao reconectar.',
           'success'
         );
         return;
@@ -1274,8 +1328,8 @@ export function EditorWorkspace({
       if (isNetworkOfflineError(err)) {
         setPendingLocalSync(true);
         pushToast(
-          'Configurações salvas no IndexedDB',
-          'Alterações protegidas localmente e agendadas para sincronização.',
+          'Configurações salvas localmente',
+          'Alterações protegidas neste dispositivo e agendadas para sincronização.',
           'info'
         );
       } else {
@@ -1295,12 +1349,12 @@ export function EditorWorkspace({
       setLastLocalSavedAt(null);
       setPendingLocalSync(false);
       pushToast(
-        'Cache offline limpo',
-        'Os dados locais deste roteiro no IndexedDB foram reinicializados.',
+        'Cópia local limpa',
+        'Os dados temporários deste roteiro neste dispositivo foram limpos.',
         'info'
       );
     } catch {
-      pushToast('Aviso', 'Não foi possível limpar o cache local agora.', 'warning');
+      pushToast('Aviso', 'Não foi possível limpar a cópia local agora.', 'warning');
     }
   };
 
@@ -1510,7 +1564,7 @@ export function EditorWorkspace({
         {
           id: `m-e-${Date.now()}`,
           role: 'assistant',
-          content: `Não foi possível concluir a análise: ${err?.message || 'erro no servidor'}.`,
+          content: `Não foi possível concluir a análise no momento. Tente novamente em instantes.`,
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -1578,12 +1632,17 @@ export function EditorWorkspace({
         },
       ]);
     } catch (err: any) {
+      const raw = typeof err?.message === 'string' ? err.message : '';
+      const safeMessage =
+        raw && !raw.includes('{') && !raw.toLowerCase().includes('api key')
+          ? raw
+          : 'Não foi possível consultar o Mentor IA no momento. Tente novamente em instantes.';
       setMentorMessages((prev) => [
         ...prev,
         {
           id: `m-e-${Date.now()}`,
           role: 'assistant',
-          content: `Erro ao consultar o Mentor IA: ${err?.message || 'tente novamente'}.`,
+          content: safeMessage,
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -1845,19 +1904,19 @@ export function EditorWorkspace({
       }
     : standaloneLocal
     ? {
-        label: 'Modo Local · Salvo no IndexedDB',
+        label: 'Modo Local · Salvo',
         toneClass: 'text-[#9A6B2F] dark:text-[#D4A862]',
         Icon: HardDrive,
       }
     : !browserOnline || loadedFromCache || isLocalOfflineScriptId(scriptId)
     ? {
-        label: 'Offline · Salvo no IndexedDB',
+        label: 'Offline · Salvo no dispositivo',
         toneClass: 'text-amber-700 dark:text-amber-400',
         Icon: WifiOff,
       }
     : syncingLocalCache || pendingLocalSync
     ? {
-        label: 'Sincronizando cache local...',
+        label: 'Sincronizando...',
         toneClass: 'text-[#9A6B2F] dark:text-[#D4A862]',
         Icon: RefreshCw,
       }
@@ -3020,6 +3079,96 @@ export function EditorWorkspace({
                   {estimatedPages} {estimatedPages === 1 ? 'página' : 'páginas'} · {wordCount} palavras
                 </div>
 
+                {/* Smart Autocomplete Suggestions (Characters & Locations) */}
+                {!isReadOnly &&
+                  (cursorBlockInfo.blockType === 'character' ||
+                    cursorBlockInfo.blockType === 'sceneHeading') &&
+                  (() => {
+                    const rawText = cursorBlockInfo.text;
+                    const trimmedUpper = rawText.trim().toUpperCase();
+                    let suggestions: Array<{ label: string; value: string; kind: string }> = [];
+
+                    if (cursorBlockInfo.blockType === 'character') {
+                      if (trimmedUpper.length >= 1) {
+                        const seen = new Set<string>();
+                        suggestions = characters
+                          .map((c) => c.name.trim().toUpperCase())
+                          .filter((name) => {
+                            if (!name || name === trimmedUpper || seen.has(name)) return false;
+                            seen.add(name);
+                            return name.startsWith(trimmedUpper) || name.includes(trimmedUpper);
+                          })
+                          .slice(0, 5)
+                          .map((name) => ({ label: name, value: name, kind: 'Personagem' }));
+                      }
+                    } else if (cursorBlockInfo.blockType === 'sceneHeading') {
+                      const prefixMatch = rawText.match(
+                        /^(INT\.?\/EXT\.?|EXT\.?\/INT\.?|I\/E\.?|INT\.?|EXT\.?)\s*/i
+                      );
+                      const prefix = prefixMatch ? `${prefixMatch[1].toUpperCase()} ` : 'INT. ';
+                      const queryPart = prefixMatch
+                        ? rawText.slice(prefixMatch[0].length).trim().toUpperCase()
+                        : trimmedUpper;
+
+                      const uniqueLocations = new Map<string, string>();
+                      for (const sc of scenes) {
+                        const cleaned = sc.heading
+                          .replace(/^(INT\.?\/EXT\.?|EXT\.?\/INT\.?|I\/E\.?|INT\.?|EXT\.?)\s*/i, '')
+                          .replace(/\s*-\s*(DIA|NOITE|TARDE|MANHÃ|MANHA|ENTARDECER|AMANHECER|CONT[IÍ]NUO|MAIS TARDE|MOMENTOS DEPOIS).*$/i, '')
+                          .trim()
+                          .toUpperCase();
+                        if (cleaned && !uniqueLocations.has(cleaned)) {
+                          uniqueLocations.set(cleaned, cleaned);
+                        }
+                      }
+
+                      suggestions = Array.from(uniqueLocations.values())
+                        .filter((loc) => {
+                          if (!queryPart) return true;
+                          return (
+                            loc !== queryPart &&
+                            (loc.startsWith(queryPart) || loc.includes(queryPart))
+                          );
+                        })
+                        .slice(0, 5)
+                        .map((loc) => ({
+                          label: `${prefix}${loc}`,
+                          value: `${prefix}${loc} - `,
+                          kind: 'Locação',
+                        }));
+                    }
+
+                    if (suggestions.length === 0) return null;
+
+                    return (
+                      <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-md border border-[#DFD9CC] dark:border-[#2C2C35] bg-[#FAF8F4] dark:bg-[#19191F] px-3 py-2 text-[11px] font-sans">
+                        <span className="text-[#78746A] dark:text-[#847F75] font-medium mr-1">
+                          Sugestões ({suggestions[0].kind}):
+                        </span>
+                        {suggestions.map((item) => (
+                          <button
+                            key={item.label}
+                            type="button"
+                            onMouseDown={(ev) => {
+                              ev.preventDefault();
+                              const activeEd = editorRef.current;
+                              if (!activeEd || activeEd.isDestroyed) return;
+                              const { from, to } = cursorBlockInfo;
+                              activeEd
+                                .chain()
+                                .focus()
+                                .insertContentAt({ from, to }, item.value)
+                                .run();
+                            }}
+                            className="px-2 py-0.5 rounded border border-[#CDC6B6] dark:border-[#343440] bg-white dark:bg-[#111115] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] text-[#141413] dark:text-[#EFECE4] font-mono text-[11px] transition-colors cursor-pointer"
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
                 <div className="screenplay-editor-content">
                   <EditorContent editor={editor} />
                 </div>
@@ -3052,8 +3201,8 @@ export function EditorWorkspace({
                     Configurações Gerais do Projeto
                   </h2>
                   <p className="text-sm text-[#54514A] dark:text-[#B0ABA1]">
-                    Defina tipografia de página, formato Fountain, colaboração em tempo real, modo
-                    offline-first e preferências do mentor por voz.
+                    Defina tipografia de página, formato Fountain, colaboração em tempo real e modo
+                    offline-first do projeto.
                   </p>
                 </div>
 
@@ -3176,7 +3325,7 @@ export function EditorWorkspace({
                     <div className="flex items-center gap-2">
                       <FileCode2 className="w-4 h-4 text-[#9A6B2F] dark:text-[#D4A862]" />
                       <h3 className="font-display text-xl font-semibold">
-                        Fountain &amp; Colaboração Yjs CRDT
+                        Colaboração em Tempo Real
                       </h3>
                     </div>
                     <span className={`text-xs font-medium ${syncState.toneClass}`}>
@@ -3185,8 +3334,8 @@ export function EditorWorkspace({
                   </div>
 
                   <p className="text-xs text-[#54514A] dark:text-[#B0ABA1] leading-relaxed">
-                    Edição simultânea sem conflitos entre roteiristas usando sincronização CRDT com
-                    cursores ao vivo e interoperabilidade nativa com Fountain e formato .FDX (compatível com Final Draft).
+                    Edição simultânea sem conflitos entre roteiristas com cursores ao vivo e
+                    compatibilidade com arquivos .FDX (Final Draft) e .Fountain.
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -3207,18 +3356,17 @@ export function EditorWorkspace({
                     <div className="flex items-center gap-2">
                       <HardDrive className="w-4 h-4 text-[#9A6B2F] dark:text-[#D4A862]" />
                       <h3 className="font-display text-xl font-semibold">
-                        Modo Offline-First (IndexedDB) &amp; Google Drive
+                        Modo Offline &amp; Google Drive
                       </h3>
                     </div>
                     <span className={`text-xs font-medium ${syncState.toneClass}`}>
-                      {pendingLocalSync ? 'Alterações pendentes no cache' : 'Cache sincronizado'}
+                      {pendingLocalSync ? 'Alterações pendentes' : 'Sincronizado'}
                     </span>
                   </div>
 
                   <p className="text-xs text-[#54514A] dark:text-[#B0ABA1] leading-relaxed">
-                    Os blocos do roteiro, título, sinopse e o estado colaborativo Yjs são salvos
-                    automaticamente no banco local IndexedDB do navegador, garantindo edição contínua
-                    sem internet e sincronização automática ao reconectar.
+                    Seu roteiro é salvo automaticamente neste dispositivo, permitindo continuar
+                    escrevendo mesmo sem internet com sincronização automática ao reconectar.
                   </p>
 
                   <p className="text-xs text-[#78746A] dark:text-[#847F75] tabular-nums">
@@ -3241,7 +3389,7 @@ export function EditorWorkspace({
                         onChange={(e) => handleToggleOfflineFirst(e.target.checked)}
                         className="rounded border-[#CDC6B6] accent-[#9A6B2F] dark:accent-[#D4A862]"
                       />
-                      <span>Persistência local Offline-First ativa para este projeto</span>
+                      <span>Salvamento automático offline ativo para este projeto</span>
                     </label>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -3261,7 +3409,7 @@ export function EditorWorkspace({
                         onClick={handleClearOfflineCache}
                         className="px-3 py-1.5 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] transition-colors cursor-pointer"
                       >
-                        Limpar cache local
+                        Limpar cópia local
                       </button>
                       <button
                         type="button"
@@ -3272,43 +3420,6 @@ export function EditorWorkspace({
                         <span>Backup Google Drive</span>
                       </button>
                     </div>
-                  </div>
-                </div>
-
-                {/* 05. Live Voice Mentor Preferences */}
-                <div className="rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-6 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Mic className="w-4 h-4 text-[#9A6B2F] dark:text-[#D4A862]" />
-                    <h3 className="font-display text-xl font-semibold">
-                      Mentor por Voz em Tempo Real
-                    </h3>
-                  </div>
-                  <p className="text-xs text-[#54514A] dark:text-[#B0ABA1]">
-                    Escolha a voz padrão utilizada ao iniciar uma conversa ao vivo na aba Mentor IA.
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <select
-                      value={liveMentorVoice}
-                      onChange={(e) => setLiveMentorVoice(e.target.value)}
-                      className="px-3 py-2 text-xs rounded-md border border-[#CDC6B6] dark:border-[#32323C] bg-[#FAF8F4] dark:bg-[#0D0D10] focus:outline-none focus:border-[#9A6B2F] dark:focus:border-[#D4A862]"
-                    >
-                      <option value="Zephyr">Zephyr (Equilibrada)</option>
-                      <option value="Kore">Kore (Firme)</option>
-                      <option value="Puck">Puck (Expressiva)</option>
-                      <option value="Charon">Charon (Grave)</option>
-                      <option value="Fenrir">Fenrir (Direta)</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRightOpen(true);
-                        setRightTab('mentor');
-                        setMentorMode('voice');
-                      }}
-                      className="px-3.5 py-2 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] transition-colors cursor-pointer"
-                    >
-                      Abrir Mentor por Voz
-                    </button>
                   </div>
                 </div>
               </div>
@@ -3583,48 +3694,9 @@ export function EditorWorkspace({
                 </button>
               </div>
 
-            {/* TAB 1: MENTOR IA (Text Analysis + Real-Time Voice Conversation) */}
+            {/* TAB 1: MENTOR IA (Text Chat + Scene Analysis) */}
             {(rightSplit || rightTab === 'mentor') && (
               <div className="flex-1 flex flex-col min-h-0">
-                <div className="px-3.5 pt-3 pb-2 border-b border-[#ECE8DE] dark:border-[#202027]">
-                  <div className="grid grid-cols-2 gap-1 p-0.5 rounded-md bg-[#EFECE4] dark:bg-[#1A1A20]">
-                    <button
-                      type="button"
-                      onClick={() => setMentorMode('text')}
-                      className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded transition-colors cursor-pointer ${
-                        mentorMode === 'text'
-                          ? 'bg-white dark:bg-[#262630] text-[#141413] dark:text-white shadow-xs'
-                          : 'text-[#78746A] dark:text-[#847F75]'
-                      }`}
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Texto</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMentorMode('voice')}
-                      className={`inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded transition-colors cursor-pointer ${
-                        mentorMode === 'voice'
-                          ? 'bg-white dark:bg-[#262630] text-[#141413] dark:text-white shadow-xs'
-                          : 'text-[#78746A] dark:text-[#847F75]'
-                      }`}
-                    >
-                      <Mic className="w-3.5 h-3.5" />
-                      <span>Voz ao Vivo</span>
-                    </button>
-                  </div>
-                </div>
-
-                {mentorMode === 'voice' ? (
-                  <LiveVoiceMentor
-                    scriptId={script.id}
-                    scriptTitle={script.title}
-                    sceneHeading={activeScene.sceneHeading}
-                    sceneText={activeScene.sceneText}
-                    defaultVoice={liveMentorVoice}
-                  />
-                ) : (
-                  <>
                     <div className="p-3.5 border-b border-[#ECE8DE] dark:border-[#202027] space-y-2">
                       <button
                         type="button"
@@ -3691,8 +3763,6 @@ export function EditorWorkspace({
                         <Send className="w-3.5 h-3.5" />
                       </button>
                     </form>
-                  </>
-                )}
               </div>
             )}
 

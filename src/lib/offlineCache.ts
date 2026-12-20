@@ -77,6 +77,12 @@ export async function detectLocalFolderServer(): Promise<{
     return { active: false, folderPath: null };
   }
 
+  const host = window.location.hostname;
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  if (!isLocalHost) {
+    return { active: false, folderPath: null };
+  }
+
   try {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 900);
@@ -196,6 +202,7 @@ export async function hydrateFromLocalFolderServer(): Promise<CachedScriptRecord
 
 export interface CachedScriptRecord extends ScriptDetail {
   localSavedAt: string;
+  baseUpdatedAt?: string;
   pendingSync: boolean;
   isLocalOnly?: boolean;
   comments?: ScriptComment[];
@@ -455,6 +462,7 @@ export async function cacheScriptDetail(
 
   const record: CachedScriptRecord = {
     ...detail,
+    baseUpdatedAt: detail.updated_at || prev?.baseUpdatedAt,
     comments: extras?.comments ?? prev?.comments ?? [],
     snapshots: extras?.snapshots ?? prev?.snapshots ?? [],
     localSavedAt: now,
@@ -474,6 +482,7 @@ export async function saveLocalScriptAutosave(
     content_fountain?: string;
     scene_count?: number;
     page_count?: number;
+    baseUpdatedAt?: string;
     pendingSync?: boolean;
     comments?: ScriptComment[];
     snapshots?: ScriptSnapshot[];
@@ -493,6 +502,10 @@ export async function saveLocalScriptAutosave(
       patch.content_fountain !== undefined ? patch.content_fountain : base.content_fountain,
     scene_count: patch.scene_count !== undefined ? patch.scene_count : base.scene_count,
     page_count: patch.page_count !== undefined ? patch.page_count : base.page_count,
+    baseUpdatedAt:
+      patch.baseUpdatedAt !== undefined
+        ? patch.baseUpdatedAt
+        : existing?.baseUpdatedAt ?? base.updated_at,
     comments: patch.comments !== undefined ? patch.comments : existing?.comments ?? [],
     snapshots: patch.snapshots !== undefined ? patch.snapshots : existing?.snapshots ?? [],
     updated_at: now,
@@ -833,6 +846,7 @@ export async function getOfflineCacheStats(): Promise<OfflineCacheStats> {
 let activeSyncPromise: Promise<{
   synced: number;
   failed: number;
+  conflicts: number;
   promotedMap: Record<string, string>;
 }> | null = null;
 
@@ -842,10 +856,11 @@ export async function syncPendingScriptsToServer(options?: {
 }): Promise<{
   synced: number;
   failed: number;
+  conflicts: number;
   promotedMap: Record<string, string>;
 }> {
   if (isStandaloneLocalMode() || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-    return { synced: 0, failed: 0, promotedMap: {} };
+    return { synced: 0, failed: 0, conflicts: 0, promotedMap: {} };
   }
 
   if (activeSyncPromise) return activeSyncPromise;
@@ -854,11 +869,12 @@ export async function syncPendingScriptsToServer(options?: {
     const all = await getCachedScriptList();
     const pending = all.filter((item) => item.pendingSync);
     if (pending.length === 0) {
-      return { synced: 0, failed: 0, promotedMap: {} };
+      return { synced: 0, failed: 0, conflicts: 0, promotedMap: {} };
     }
 
     let synced = 0;
     let failed = 0;
+    let conflicts = 0;
     const promotedMap: Record<string, string> = {};
 
     for (const item of pending) {
@@ -881,6 +897,7 @@ export async function syncPendingScriptsToServer(options?: {
             ...created.script,
             id: newId,
             content_fountain: item.content_fountain,
+            baseUpdatedAt: created.script.updated_at,
             pendingSync: false,
             isLocalOnly: false,
             localSavedAt: new Date().toISOString(),
@@ -904,6 +921,7 @@ export async function syncPendingScriptsToServer(options?: {
               title: item.title,
               logline: item.logline,
               contentFountain: item.content_fountain,
+              baseUpdatedAt: item.baseUpdatedAt,
             },
           });
 
@@ -912,6 +930,7 @@ export async function syncPendingScriptsToServer(options?: {
             scene_count: res.scene_count ?? item.scene_count,
             page_count: res.page_count ?? item.page_count,
             updated_at: res.updated_at ?? item.updated_at,
+            baseUpdatedAt: res.updated_at ?? item.baseUpdatedAt,
             pendingSync: false,
             localSavedAt: new Date().toISOString(),
           };
@@ -919,7 +938,21 @@ export async function syncPendingScriptsToServer(options?: {
           synced += 1;
         }
       } catch (err) {
-        if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
+        if (err instanceof ApiError && err.status === 409) {
+          // Server has a newer version — avoid overwriting REST mirror and let Yjs CRDT merge safely
+          const serverUpdatedAt =
+            typeof err.data?.serverScript?.updated_at === 'string'
+              ? err.data.serverScript.updated_at
+              : item.baseUpdatedAt;
+          await runTx(STORE_SCRIPTS, 'readwrite', (store) =>
+            store.put({
+              ...item,
+              baseUpdatedAt: serverUpdatedAt,
+              pendingSync: false,
+            })
+          );
+          conflicts += 1;
+        } else if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
           // Non-retryable permission/deleted conflict — mark synced so it doesn't loop forever
           await runTx(STORE_SCRIPTS, 'readwrite', (store) =>
             store.put({ ...item, pendingSync: false })
@@ -936,7 +969,7 @@ export async function syncPendingScriptsToServer(options?: {
       );
     }
 
-    return { synced, failed, promotedMap };
+    return { synced, failed, conflicts, promotedMap };
   })();
 
   try {

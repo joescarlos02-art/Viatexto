@@ -180,8 +180,8 @@ export function buildBusinessModelData(liveBaseline: {
       estimatedCogsMonthlyUsd: 0.45,
       aiQuotaSummary: '60 consultas/mês no Mentor IA (Flash Lite) · 10 análises de cena/mês',
       limits: [
-        'Roteiros ilimitados na nuvem + edição contínua offline (IndexedDB)',
-        'Colaboração em tempo real (Yjs) com até 2 coautores por projeto',
+        'Roteiros ilimitados na nuvem + edição contínua offline no navegador',
+        'Colaboração em tempo real com até 2 coautores por projeto',
         'Exportação completa .FDX (padrão cinema), PDF profissional e Fountain',
         'Backup direto no Google Drive com 1 clique',
       ],
@@ -198,11 +198,11 @@ export function buildBusinessModelData(liveBaseline: {
       viaTextoMonthlyBrl: proBrl,
       viaTextoMonthlyUsd: proUsd,
       estimatedCogsMonthlyUsd: 1.35,
-      aiQuotaSummary: '300 consultas Mentor IA (Flash Lite) · 50 análises (Flash LOW) · 45 min Voz Live',
+      aiQuotaSummary: '300 consultas Mentor IA (Flash Lite) · 50 análises profundas de cena/mês',
       limits: [
         'Tudo do plano Roteirista + Base de Conhecimento (PDF/DOCX + Google Drive)',
         'Análise Profunda de Cena e Inteligência de História (cenas, ritmo, personagens)',
-        'Mentor por Voz em tempo real (Gemini 4 Live) com controle de cota mensal',
+        'Mentor Dramatúrgico IA em texto com busca semântica no acervo do projeto',
         'Histórico ilimitado de versões (snapshots) e restauração instantânea',
       ],
       strategicRole: 'Motor principal de MRR (R$ 45/mês) com IA híbrida e margem saudável.',
@@ -218,7 +218,7 @@ export function buildBusinessModelData(liveBaseline: {
       viaTextoMonthlyBrl: studioBrl,
       viaTextoMonthlyUsd: studioUsd,
       estimatedCogsMonthlyUsd: 4.2,
-      aiQuotaSummary: '1.500 consultas Mentor IA + 250 análises + 200 min Voz compartilhados (5 assentos)',
+      aiQuotaSummary: '1.500 consultas Mentor IA + 250 análises profundas compartilhados (5 assentos)',
       limits: [
         '5 assentos inclusos (apenas R$ 17,00/mês por roteirista da equipe)',
         'Salas simultâneas ilimitadas com comentários por cena e controle de permissões',
@@ -254,7 +254,7 @@ export function buildBusinessModelData(liveBaseline: {
         index: '02',
         title: 'Travas de Margem em IA (Roteamento Híbrido + Cotas)',
         mechanism:
-          'Chat em gemini-3.1-flash-lite, análise de cena em gemini-4-hydrogen (LOW), voz em gemini-4-live com timeout de 3 min e cache LRU de embeddings mantêm o COGS sob controle rígido.',
+          'Chat e análise de cena unificados em gemini-3.5-flash-lite (MINIMAL) com cache LRU de embeddings mantêm o COGS sob controle rígido.',
         financialImpact: 'Sustenta preços acessíveis em reais (R$ 25 / R$ 45 / R$ 85) preservando margem bruta positiva.',
       },
       {
@@ -330,7 +330,7 @@ export function buildPublicPlansData(): PublicPlansCatalog {
   const taglineById: Record<PublicPlanTier['id'], string> = {
     free: 'Experimente o estúdio no padrão cinema por 30 dias grátis, sem cartão.',
     writer: 'Para roteiristas independentes, séries autorais e freelancers.',
-    pro: 'Para profissionais que querem Mentor IA, voz e Base de Conhecimento.',
+    pro: 'Para profissionais que querem Mentor IA avançado e Base de Conhecimento.',
     studio: 'Para salas de roteiro, produtoras e equipes colaborativas (5 assentos).',
   };
 
@@ -370,7 +370,7 @@ export function buildPublicPlansData(): PublicPlansCatalog {
         studio: 'Ilimitados',
       },
       {
-        feature: 'Modo offline contínuo no navegador (IndexedDB)',
+        feature: 'Modo offline contínuo no navegador',
         free: 'Incluso (30 dias)',
         writer: 'Incluso',
         pro: 'Incluso',
@@ -405,13 +405,6 @@ export function buildPublicPlansData(): PublicPlansCatalog {
         studio: '1.500 chats · 250 análises/mês',
       },
       {
-        feature: 'Mentor por Voz em tempo real',
-        free: '—',
-        writer: '—',
-        pro: '45 min/mês',
-        studio: '200 min/mês',
-      },
-      {
         feature: 'Base de Conhecimento (PDF/DOCX + Google Drive)',
         free: '—',
         writer: 'Backup Drive 1-clique',
@@ -435,7 +428,7 @@ export function buildPublicPlansData(): PublicPlansCatalog {
       {
         question: 'Posso escrever sem internet nos planos mensais?',
         answer:
-          'Sim. Todos os planos mensais suportam edição contínua offline no navegador (IndexedDB) com sincronização automática assim que você voltar a se conectar.',
+          'Sim. Todos os planos mensais suportam edição contínua offline no navegador com sincronização automática assim que você voltar a se conectar.',
       },
       {
         question: 'Como funciona o limite de 30 dias da versão gratuita?',

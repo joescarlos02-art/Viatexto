@@ -1,14 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { onIdTokenChanged, signOut } from 'firebase/auth';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { AuthView } from './components/AuthView';
-import { DashboardView } from './components/DashboardView';
-import { EditorWorkspace } from './components/EditorWorkspace';
-import { KnowledgeHubView } from './components/KnowledgeHubView';
-import { AdminView } from './components/AdminView';
-import { PricingView } from './components/PricingView';
-import { PresentationDeckView } from './components/PresentationDeckView';
-import { LegalView } from './components/LegalView';
-import { auth } from './lib/firebase';
 import { apiFetch, clearAuthToken, setAuthToken } from './lib/api';
 import {
   LOCAL_OFFLINE_USER,
@@ -22,7 +13,29 @@ import {
   setStandaloneLocalMode,
   syncPendingScriptsToServer,
 } from './lib/offlineCache';
-import type { AuthUser } from './types';
+import type { AuthUser, PlatformSettingsState, PublicPlatformStatus } from './types';
+
+const DashboardView = lazy(() =>
+  import('./components/DashboardView').then((m) => ({ default: m.DashboardView }))
+);
+const EditorWorkspace = lazy(() =>
+  import('./components/EditorWorkspace').then((m) => ({ default: m.EditorWorkspace }))
+);
+const KnowledgeHubView = lazy(() =>
+  import('./components/KnowledgeHubView').then((m) => ({ default: m.KnowledgeHubView }))
+);
+const AdminView = lazy(() =>
+  import('./components/AdminView').then((m) => ({ default: m.AdminView }))
+);
+const PricingView = lazy(() =>
+  import('./components/PricingView').then((m) => ({ default: m.PricingView }))
+);
+const PresentationDeckView = lazy(() =>
+  import('./components/PresentationDeckView').then((m) => ({ default: m.PresentationDeckView }))
+);
+const LegalView = lazy(() =>
+  import('./components/LegalView').then((m) => ({ default: m.LegalView }))
+);
 
 type AppView =
   | 'dashboard'
@@ -35,6 +48,27 @@ type AppView =
   | 'privacy';
 
 const THEME_STORAGE_KEY = 'via_texto_theme_v2';
+const SESSION_HINT_KEY = 'via_texto_has_session_v1';
+
+function hasStoredSessionHint(): boolean {
+  try {
+    return window.localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setStoredSessionHint(active: boolean): void {
+  try {
+    if (active) {
+      window.localStorage.setItem(SESSION_HINT_KEY, '1');
+    } else {
+      window.localStorage.removeItem(SESSION_HINT_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function safeReplaceUrl(url: string): void {
   try {
@@ -87,7 +121,9 @@ function readUrlState(): {
 
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(readInitialDarkMode);
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState<boolean>(
+    () => !isStandaloneLocalMode() && !hasStoredSessionHint()
+  );
   const [localOfflineMode, setLocalOfflineMode] = useState<boolean>(() => isStandaloneLocalMode());
   const [isLocalPendriveServer, setIsLocalPendriveServer] = useState<boolean>(false);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -103,6 +139,24 @@ export default function App() {
   });
   const [activeScriptId, setActiveScriptId] = useState<string | null>(null);
   const [activeShareToken, setActiveShareToken] = useState<string | null>(null);
+  const [platformStatus, setPlatformStatus] = useState<PublicPlatformStatus | null>(null);
+  const [dismissedBannerText, setDismissedBannerText] = useState<string | null>(null);
+  const [authPolicyNotice, setAuthPolicyNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (localOfflineMode || isStandaloneLocalMode()) return;
+    let active = true;
+    apiFetch<PublicPlatformStatus>('/api/platform/status')
+      .then((res) => {
+        if (active) setPlatformStatus(res);
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+    return () => {
+      active = false;
+    };
+  }, [localOfflineMode]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -176,11 +230,18 @@ export default function App() {
         return;
       }
 
+      const [{ onIdTokenChanged }, { auth }] = await Promise.all([
+        import('firebase/auth'),
+        import('./lib/firebase'),
+      ]);
+      if (!active) return;
+
       unsubscribeFirebase = onIdTokenChanged(auth, async (fbUser) => {
         if (!active || isStandaloneLocalMode()) return;
 
         if (!fbUser) {
           clearAuthToken();
+          setStoredSessionHint(false);
           setUser(null);
           setAuthReady(true);
           return;
@@ -193,6 +254,7 @@ export default function App() {
           const res = await apiFetch<{ user: AuthUser; sampleScriptId?: string }>('/api/auth/me');
           if (!active) return;
 
+          setStoredSessionHint(true);
           void cacheUserProfile(res.user);
 
           setUser((prev) => {
@@ -229,6 +291,7 @@ export default function App() {
                 setActiveScriptId(res.sampleScriptId);
                 setActiveShareToken(null);
                 setView('editor');
+                safeReplaceUrl(`/?script=${encodeURIComponent(res.sampleScriptId)}`);
               }
             }
             return res.user;
@@ -272,6 +335,13 @@ export default function App() {
               return fallbackUser;
             });
           } else {
+            const errMsg = err instanceof Error ? err.message : '';
+            if (
+              errMsg.includes('Acesso suspenso') ||
+              errMsg.includes('Novos cadastros estão temporariamente pausados')
+            ) {
+              setAuthPolicyNotice(errMsg);
+            }
             console.error('[Via_texto] Falha ao sincronizar sessão Firebase:', err);
             clearAuthToken();
             setUser(null);
@@ -294,6 +364,7 @@ export default function App() {
   useEffect(() => {
     const handleReconnect = async () => {
       if (localOfflineMode || isStandaloneLocalMode()) return;
+      const { auth } = await import('./lib/firebase');
       const fbUser = auth.currentUser;
       if (!fbUser) return;
       try {
@@ -339,6 +410,7 @@ export default function App() {
   const handleAuthenticated = (authedUser: AuthUser, sampleScriptId?: string) => {
     setStandaloneLocalMode(false);
     setLocalOfflineMode(false);
+    setStoredSessionHint(true);
     setUser(authedUser);
     const { scriptId, shareToken, isAdminPath } = readUrlState();
     if (scriptId && shareToken) {
@@ -351,6 +423,7 @@ export default function App() {
       setActiveScriptId(sampleScriptId);
       setActiveShareToken(null);
       setView('editor');
+      safeReplaceUrl(`/?script=${encodeURIComponent(sampleScriptId)}`);
     } else {
       setView('dashboard');
     }
@@ -411,11 +484,16 @@ export default function App() {
       // ignore
     }
     try {
+      const [{ signOut }, { auth }] = await Promise.all([
+        import('firebase/auth'),
+        import('./lib/firebase'),
+      ]);
       await signOut(auth);
     } catch {
       // ignore
     }
     clearAuthToken();
+    setStoredSessionHint(false);
     void clearCachedUserProfile();
     setUser(null);
     setActiveScriptId(null);
@@ -424,138 +502,286 @@ export default function App() {
     safeReplaceUrl('/');
   };
 
+  const routeFallback = (
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F2EB] dark:bg-[#0B0B0D] text-[#54514A] dark:text-[#B0ABA1] text-sm">
+      Carregando estúdio Via_texto...
+    </div>
+  );
+
   // Allow direct access to shared links even before login
   if (view === 'editor' && activeScriptId && (user || activeShareToken)) {
     return (
-      <EditorWorkspace
-        scriptId={activeScriptId}
-        shareToken={activeShareToken}
-        user={user}
-        darkMode={darkMode}
-        onToggleTheme={handleToggleTheme}
-        onScriptIdPromoted={(newId) => {
-          setActiveScriptId(newId);
-          safeReplaceUrl(`/?script=${encodeURIComponent(newId)}`);
-        }}
-        onBack={() => {
-          if (user) {
-            handleNavigate('dashboard');
-          } else {
-            setActiveScriptId(null);
-            setActiveShareToken(null);
-            safeReplaceUrl('/');
-          }
-        }}
-      />
+      <Suspense fallback={routeFallback}>
+        <EditorWorkspace
+          scriptId={activeScriptId}
+          shareToken={activeShareToken}
+          user={user}
+          darkMode={darkMode}
+          onToggleTheme={handleToggleTheme}
+          onScriptIdPromoted={(newId) => {
+            setActiveScriptId(newId);
+            safeReplaceUrl(`/?script=${encodeURIComponent(newId)}`);
+          }}
+          onBack={() => {
+            if (user) {
+              handleNavigate('dashboard');
+            } else {
+              setActiveScriptId(null);
+              setActiveShareToken(null);
+              safeReplaceUrl('/');
+            }
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (view === 'pricing') {
     return (
-      <PricingView
-        user={user}
-        standaloneLocal={localOfflineMode}
-        darkMode={darkMode}
-        onToggleTheme={handleToggleTheme}
-        onNavigate={handleNavigate}
-        onRequestAuth={() => {
-          setView('dashboard');
-          safeReplaceUrl('/');
-        }}
-      />
+      <Suspense fallback={routeFallback}>
+        <PricingView
+          user={user}
+          standaloneLocal={localOfflineMode}
+          darkMode={darkMode}
+          onToggleTheme={handleToggleTheme}
+          onNavigate={handleNavigate}
+          onRequestAuth={() => {
+            setView('dashboard');
+            safeReplaceUrl('/');
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (view === 'presentation' && canAccessPresentation) {
     return (
-      <PresentationDeckView
-        user={user}
-        standaloneLocal={localOfflineMode}
-        darkMode={darkMode}
-        onToggleTheme={handleToggleTheme}
-        onNavigate={handleNavigate}
-        onRequestAuth={() => {
-          setView('dashboard');
-          safeReplaceUrl('/');
-        }}
-      />
+      <Suspense fallback={routeFallback}>
+        <PresentationDeckView
+          user={user}
+          standaloneLocal={localOfflineMode}
+          darkMode={darkMode}
+          onToggleTheme={handleToggleTheme}
+          onNavigate={handleNavigate}
+          onRequestAuth={() => {
+            setView('dashboard');
+            safeReplaceUrl('/');
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (view === 'terms' || view === 'privacy') {
     return (
-      <LegalView
-        docType={view}
-        user={user}
-        standaloneLocal={localOfflineMode}
-        darkMode={darkMode}
-        onToggleTheme={handleToggleTheme}
-        onSwitchDoc={(next) => handleNavigate(next)}
-        onNavigate={handleNavigate}
-        onRequestAuth={() => {
-          setView('dashboard');
-          safeReplaceUrl('/');
-        }}
-        onTermsAccepted={(acceptedAt) =>
-          setUser((prev) => (prev ? { ...prev, termsAcceptedAt: acceptedAt } : prev))
-        }
-      />
+      <Suspense fallback={routeFallback}>
+        <LegalView
+          docType={view}
+          user={user}
+          standaloneLocal={localOfflineMode}
+          darkMode={darkMode}
+          onToggleTheme={handleToggleTheme}
+          onSwitchDoc={(next) => handleNavigate(next)}
+          onNavigate={handleNavigate}
+          onRequestAuth={() => {
+            setView('dashboard');
+            safeReplaceUrl('/');
+          }}
+          onTermsAccepted={(acceptedAt) =>
+            setUser((prev) => (prev ? { ...prev, termsAcceptedAt: acceptedAt } : prev))
+          }
+        />
+      </Suspense>
     );
   }
 
   if (!authReady) {
+    return routeFallback;
+  }
+
+  const showAnnouncement =
+    !localOfflineMode &&
+    Boolean(platformStatus?.announcementBanner?.trim()) &&
+    dismissedBannerText !== platformStatus?.announcementBanner?.trim();
+
+  const renderGlobalBanner = () => {
+    const items: React.ReactNode[] = [];
+    if (platformStatus?.maintenanceMode && user?.role === 'admin') {
+      items.push(
+        <div
+          key="maint-admin"
+          className="px-4 py-2 text-xs text-center bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border-b border-amber-200 dark:border-amber-900/60 flex items-center justify-center gap-3 flex-wrap"
+        >
+          <span>
+            Modo de Manutenção ATIVO para roteiristas. Você está navegando com acesso privilegiado
+            de {user.isOwner ? 'Proprietário' : 'Administrador'}.
+          </span>
+          {view !== 'admin' && (
+            <button
+              type="button"
+              onClick={() => handleNavigate('admin')}
+              className="underline font-semibold cursor-pointer"
+            >
+              Abrir Painel Admin
+            </button>
+          )}
+        </div>
+      );
+    }
+    if (showAnnouncement && platformStatus) {
+      const toneClasses =
+        platformStatus.announcementTone === 'warning'
+          ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-900/60'
+          : platformStatus.announcementTone === 'success'
+            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-900/60'
+            : 'bg-[#EFECE4] dark:bg-[#17171D] text-[#141413] dark:text-[#F2EFE9] border-[#DFD9CC] dark:border-[#26262D]';
+      items.push(
+        <div
+          key="global-announcement"
+          className={`px-4 py-2 text-xs border-b flex items-center justify-center gap-3 ${toneClasses}`}
+        >
+          <span className="text-center">{platformStatus.announcementBanner}</span>
+          <button
+            type="button"
+            onClick={() => setDismissedBannerText(platformStatus.announcementBanner.trim())}
+            className="opacity-70 hover:opacity-100 font-semibold cursor-pointer"
+            aria-label="Dispensar aviso"
+          >
+            ✕
+          </button>
+        </div>
+      );
+    }
+    if (authPolicyNotice && !user) {
+      items.push(
+        <div
+          key="auth-policy-notice"
+          className="px-4 py-2.5 text-xs text-center bg-red-50 dark:bg-red-950/60 text-red-800 dark:text-red-200 border-b border-red-200 dark:border-red-900/60 flex items-center justify-center gap-3"
+        >
+          <span>{authPolicyNotice}</span>
+          <button
+            type="button"
+            onClick={() => setAuthPolicyNotice(null)}
+            className="opacity-70 hover:opacity-100 font-semibold cursor-pointer"
+            aria-label="Fechar aviso"
+          >
+            ✕
+          </button>
+        </div>
+      );
+    }
+    if (items.length === 0) return null;
+    return <>{items}</>;
+  };
+
+  if (
+    !localOfflineMode &&
+    platformStatus?.maintenanceMode &&
+    user &&
+    user.role !== 'admin'
+  ) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F2EB] dark:bg-[#0B0B0D] text-[#54514A] dark:text-[#B0ABA1] text-sm">
-        Carregando estúdio Via_texto...
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F5F2EB] dark:bg-[#0B0B0D] text-[#141413] dark:text-[#F2EFE9]">
+        <div className="max-w-md w-full rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-8 text-center space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6B2F] dark:text-[#D4A862]">
+            Manutenção Programada
+          </p>
+          <h1 className="font-display text-2xl font-semibold">Via_texto em manutenção</h1>
+          <p className="text-sm text-[#54514A] dark:text-[#B0ABA1] leading-relaxed">
+            {platformStatus.maintenanceMessage ||
+              'A plataforma Via_texto está passando por manutenção programada. Voltaremos em breve.'}
+          </p>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-4 py-2 text-xs font-medium rounded-md border border-[#CDC6B6] dark:border-[#2E2E37] hover:border-[#9A6B2F] dark:hover:border-[#D4A862] cursor-pointer"
+            >
+              Sair da conta
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <AuthView
-        darkMode={darkMode}
-        onToggleTheme={handleToggleTheme}
-        onAuthenticated={handleAuthenticated}
-        onEnterOfflineMode={handleEnterOfflineMode}
-        onOpenPricing={() => handleNavigate('pricing')}
-        onOpenTerms={() => handleNavigate('terms')}
-        onOpenPrivacy={() => handleNavigate('privacy')}
-      />
+      <>
+        {renderGlobalBanner()}
+        <AuthView
+          darkMode={darkMode}
+          onToggleTheme={handleToggleTheme}
+          onAuthenticated={(authedUser, sampleScriptId) => {
+            setAuthPolicyNotice(null);
+            handleAuthenticated(authedUser, sampleScriptId);
+          }}
+          onEnterOfflineMode={handleEnterOfflineMode}
+          onOpenPricing={() => handleNavigate('pricing')}
+          onOpenTerms={() => handleNavigate('terms')}
+          onOpenPrivacy={() => handleNavigate('privacy')}
+        />
+      </>
     );
   }
 
   if (view === 'knowledge') {
     return (
-      <KnowledgeHubView
-        user={user}
-        darkMode={darkMode}
-        onToggleTheme={handleToggleTheme}
-        onNavigate={handleNavigate}
-      />
+      <>
+        {renderGlobalBanner()}
+        <Suspense fallback={routeFallback}>
+          <KnowledgeHubView
+            user={user}
+            darkMode={darkMode}
+            onToggleTheme={handleToggleTheme}
+            onNavigate={handleNavigate}
+          />
+        </Suspense>
+      </>
     );
   }
 
   if (view === 'admin') {
     return (
-      <AdminView
-        user={user}
-        darkMode={darkMode}
-        onToggleTheme={handleToggleTheme}
-        onMfaVerified={(updated) => setUser(updated)}
-        onNavigate={handleNavigate}
-      />
+      <>
+        {renderGlobalBanner()}
+        <Suspense fallback={routeFallback}>
+          <AdminView
+            user={user}
+            darkMode={darkMode}
+            onToggleTheme={handleToggleTheme}
+            onMfaVerified={(updated) => setUser(updated)}
+            onOpenScript={handleOpenScript}
+            onPlatformSettingsUpdated={(updated: PlatformSettingsState) =>
+              setPlatformStatus({
+                allowNewSignups: updated.allowNewSignups,
+                mentorAiEnabled: updated.mentorAiEnabled,
+                maintenanceMode: updated.maintenanceMode,
+                maintenanceMessage: updated.maintenanceMessage,
+                announcementBanner: updated.announcementBanner,
+                announcementTone: updated.announcementTone,
+              })
+            }
+            onNavigate={handleNavigate}
+          />
+        </Suspense>
+      </>
     );
   }
 
   return (
-    <DashboardView
-      user={user}
-      darkMode={darkMode}
-      onToggleTheme={handleToggleTheme}
-      onOpenScript={handleOpenScript}
-      onNavigate={handleNavigate}
-      onLogout={handleLogout}
-    />
+    <>
+      {renderGlobalBanner()}
+      <Suspense fallback={routeFallback}>
+        <DashboardView
+          user={user}
+          darkMode={darkMode}
+          onToggleTheme={handleToggleTheme}
+          onOpenScript={handleOpenScript}
+          onNavigate={handleNavigate}
+          onLogout={handleLogout}
+        />
+      </Suspense>
+    </>
   );
 }

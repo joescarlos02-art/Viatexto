@@ -130,25 +130,52 @@ export function AdminSubscriptionsPanel({
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-5">
+        <div className="min-w-0 rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-5">
           <p className="text-xs text-[#78746A] dark:text-[#847F75]">Checkout Stripe</p>
-          <p className="text-lg font-semibold mt-1.5">
-            {data.stripeConfigured ? 'Ativo no servidor' : 'Aguardando STRIPE_SECRET_KEY'}
+          <p
+            className={`text-base font-semibold leading-snug mt-1.5 ${
+              data.stripeConfigured
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-[#141413] dark:text-[#F2EFE9]'
+            }`}
+          >
+            {data.stripeConfigured ? 'Ativo no servidor' : 'Pendente de configuração'}
           </p>
-          <p className="text-[11px] text-[#78746A] dark:text-[#847F75] mt-1">
-            {data.stripeConfigured
-              ? 'Pronto para cobrança mensal automática'
-              : 'Ative via Pix abaixo ou adicione a chave Stripe'}
+          <p className="text-[11px] text-[#78746A] dark:text-[#847F75] mt-1 leading-relaxed break-words">
+            {data.stripeConfigured ? (
+              'Pronto para cobrança mensal automática'
+            ) : (
+              <>
+                Ative via Pix abaixo ou defina{' '}
+                <code className="font-mono text-[10px] break-all">STRIPE_SECRET_KEY</code>
+              </>
+            )}
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-5">
+        <div className="min-w-0 rounded-lg border border-[#DFD9CC] dark:border-[#26262D] bg-white dark:bg-[#131316] p-5">
           <p className="text-xs text-[#78746A] dark:text-[#847F75]">Webhook Stripe</p>
-          <p className="text-lg font-semibold mt-1.5">
-            {data.stripeWebhookConfigured ? 'Verificado (HMAC)' : 'Aguardando STRIPE_WEBHOOK_SECRET'}
+          <p
+            className={`text-base font-semibold leading-snug mt-1.5 ${
+              data.stripeWebhookConfigured
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-[#141413] dark:text-[#F2EFE9]'
+            }`}
+          >
+            {data.stripeWebhookConfigured ? 'Verificado (HMAC)' : 'Pendente de configuração'}
           </p>
-          <p className="text-[11px] font-mono text-[#78746A] dark:text-[#847F75] mt-1 truncate">
-            /api/billing/webhook/stripe
+          <p className="text-[11px] text-[#78746A] dark:text-[#847F75] mt-1 leading-relaxed break-words">
+            {data.stripeWebhookConfigured ? (
+              <span className="font-mono text-[10px] break-all">/api/billing/webhook/stripe</span>
+            ) : (
+              <>
+                Defina{' '}
+                <code className="font-mono text-[10px] break-all">STRIPE_WEBHOOK_SECRET</code> ·{' '}
+                <span className="font-mono text-[10px] break-all">
+                  /api/billing/webhook/stripe
+                </span>
+              </>
+            )}
           </p>
         </div>
       </section>

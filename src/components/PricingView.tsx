@@ -225,7 +225,7 @@ export function PricingView({
         '/api/billing/checkout',
         {
           method: 'POST',
-          body: JSON.stringify({ planId: selectedPlan.id }),
+          body: { planId: selectedPlan.id },
         }
       );
 
@@ -234,7 +234,7 @@ export function PricingView({
         return;
       }
 
-      setCheckoutError('URL de checkout inválida retornada pelo servidor.');
+      setCheckoutError('Não foi possível abrir a página de pagamento. Tente novamente em instantes.');
     } catch (err: any) {
       const msg = String(err?.message || '');
       if (
@@ -243,10 +243,10 @@ export function PricingView({
         !billingStatus?.stripeConfigured
       ) {
         setCheckoutNotice(
-          'O checkout automático por cartão será ativado assim que a chave Stripe for configurada no servidor. Enquanto isso, solicite a ativação imediata via Pix pelo e-mail abaixo.'
+          'O pagamento por cartão estará disponível em breve. Enquanto isso, solicite a ativação imediata via Pix pelo e-mail abaixo.'
         );
       } else {
-        setCheckoutError(msg || 'Não foi possível iniciar o checkout mensal no momento.');
+        setCheckoutError(msg || 'Não foi possível iniciar a assinatura mensal no momento.');
       }
     } finally {
       setCheckoutSubmitting(false);
@@ -329,7 +329,7 @@ export function PricingView({
                   onClick={() => onNavigate('knowledge')}
                   className="text-[#54514A] dark:text-[#B0ABA1] hover:text-[#141413] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Base de Conhecimento
+                  Pesquisa
                 </button>
               )}
               <button
@@ -963,7 +963,7 @@ export function PricingView({
               <div className="rounded-md border border-[#DFD9CC] dark:border-[#2C2C35] bg-[#FAF8F4] dark:bg-[#0E0E11] p-3.5 space-y-2.5 text-xs text-[#54514A] dark:text-[#B0ABA1]">
                 <p className="leading-relaxed">
                   {checkoutNotice ||
-                    'O checkout automático por cartão entra no ar assim que a chave Stripe for adicionada em produção. Você já pode ativar sua assinatura mensal via Pix enviando seu e-mail de cadastro para:'}
+                    'O pagamento por cartão estará disponível em breve. Você já pode ativar sua assinatura mensal via Pix enviando seu e-mail de cadastro para:'}
                 </p>
                 <div className="flex items-center justify-between gap-2 px-3 py-2 rounded border border-[#CDC6B6] dark:border-[#2E2E37] bg-white dark:bg-[#131316] font-mono">
                   <span className="truncate">{catalog.contactEmail}</span>
