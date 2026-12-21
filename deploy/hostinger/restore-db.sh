@@ -13,6 +13,11 @@ if [[ -z "$DUMP_FILE" || ! -f "$DUMP_FILE" ]]; then
   exit 1
 fi
 
+if [[ ! -f .env ]]; then
+  echo "Erro: arquivo .env nao encontrado."
+  exit 1
+fi
+
 DB_NAME="$(grep -E '^SQL_DB_NAME=' .env | head -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" | xargs || true)"
 DB_ADMIN="$(grep -E '^SQL_ADMIN_USER=' .env | head -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" | xargs || true)"
 DB_NAME="${DB_NAME:-viatexto}"

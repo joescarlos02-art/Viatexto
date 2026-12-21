@@ -39,6 +39,8 @@ COPY --from=builder --chown=node:node /app/metadata.json ./metadata.json
 COPY --from=builder --chown=node:node /app/tsconfig.json ./tsconfig.json
 COPY --from=builder --chown=node:node /app/package.json ./package.json
 
+RUN chown node:node /app
+
 USER node
 
 EXPOSE 3000

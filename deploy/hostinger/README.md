@@ -57,7 +57,7 @@ Preencha obrigatoriamente no `.env`:
 - `SQL_ADMIN_PASSWORD`: gere com `openssl rand -base64 24`
 - `SQL_PASSWORD`: gere outra senha forte com `openssl rand -base64 24`
 - `GEMINI_API_KEY`: sua chave da API Gemini (usada apenas no servidor)
-- `CERTBOT_EMAIL`: `joescarlos.02@gmail.com`
+- `CERTBOT_EMAIL`: informe seu e-mail real (substituindo o placeholder `seu-email@dominio.com`)
 - `STRIPE_*` (opcional): preencha quando ativar cobrança automática cartão/Pix
 
 ---
@@ -111,7 +111,7 @@ Se quiser trazer usuários, roteiros, comentários, versões e assinaturas do ba
    - Atualize o endpoint de webhook para `https://viatexto.app.br/api/billing/webhook/stripe`.
 3. **Teste rápido em produção**:
    - Acesse `https://viatexto.app.br/api/health` e confirme `{"ok":true,"database":"ok",...}`.
-   - Entre na conta proprietária (`joescarlos.02@gmail.com`) e confirme acesso ao `/admin` com 2FA.
+   - Entre na conta proprietária configurada no sistema e confirme acesso ao `/admin` com 2FA.
    - Abra um roteiro em duas abas diferentes e confirme a sincronização ao vivo (WebSocket `wss://viatexto.app.br/ws/yjs`).
 
 ---
@@ -129,6 +129,7 @@ Para publicar novas versões no futuro:
 ```bash
 cd /opt/viatexto
 git pull
+chmod +x deploy/hostinger/*.sh
 bash deploy/hostinger/deploy.sh
 ```
 

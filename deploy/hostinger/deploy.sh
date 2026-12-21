@@ -26,7 +26,7 @@ echo "==> 3/5 Reiniciando servico app sem afetar o banco..."
 docker compose up -d --remove-orphans app
 
 echo "==> 4/5 Aplicando alteracoes de schema (se houver)..."
-docker compose exec -T app npx drizzle-kit push --config=src/db/drizzle.config.ts --force
+docker compose exec -T app ./node_modules/.bin/drizzle-kit push --config=src/db/drizzle.config.ts --force
 
 echo "==> 5/5 Testando saude da API..."
 for i in $(seq 1 15); do
