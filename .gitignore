@@ -6,8 +6,4 @@ coverage/
 *.log
 .env*
 !.env.example
-backups/
-certbot/
-*.sql
-*.sql.gz
 

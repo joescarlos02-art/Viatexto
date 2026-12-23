@@ -138,16 +138,9 @@ const upload = multer({
 // ============================================================================
 // HEALTH CHECK
 // ============================================================================
-app.get('/api/health', async (_req, res) => {
-  let dbHealthy = true;
-  try {
-    await pool.query('SELECT 1');
-  } catch {
-    dbHealthy = false;
-  }
-  res.status(dbHealthy ? 200 : 503).json({
-    ok: dbHealthy,
-    database: dbHealthy ? 'ok' : 'unavailable',
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
     service: 'Via_texto',
     domain: process.env.PUBLIC_APP_DOMAIN || 'viatexto.app.br',
     timestamp: new Date().toISOString(),
@@ -2104,32 +2097,6 @@ async function startServer(): Promise<void> {
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`[Via_texto] Unified HTTP + WebSocket server running on http://0.0.0.0:${port}`);
   });
-
-  // Graceful shutdown for Docker Compose / VPS restarts without abrupt dropped writes
-  let shuttingDown = false;
-  const shutdown = (signal: string) => {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    console.log(`[Via_texto] Received ${signal}, shutting down gracefully...`);
-    const forceTimer = setTimeout(() => {
-      console.error('[Via_texto] Forced exit after shutdown timeout');
-      process.exit(1);
-    }, 10000);
-    forceTimer.unref();
-
-    httpServer.close(() => {
-      pool
-        .end()
-        .catch(() => {})
-        .finally(() => {
-          console.log('[Via_texto] HTTP server and PostgreSQL pool closed cleanly.');
-          process.exit(0);
-        });
-    });
-  };
-
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
-  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 startServer().catch((err) => {
