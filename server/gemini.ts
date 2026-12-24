@@ -6,6 +6,7 @@ import { logAdminEvent } from './db.ts';
 
 export const GEMINI_MODELS = {
   FAST_CHAT: 'gemini-3.5-flash-lite',
+  FALLBACK_CHAT: 'gemini-helium',
   SCENE_ANALYSIS: 'gemini-3.5-flash-lite',
   EMBEDDING: 'gemini-embedding-2',
 } as const;
@@ -66,30 +67,219 @@ function requireGeminiApiKey(): string {
   return apiKey;
 }
 
-export function formatUserFriendlyGeminiError(err: unknown, contextLabel = 'Mentor IA'): string {
-  const raw = err instanceof Error ? err.message : String(err || '');
-  console.error(`[Via_texto ${contextLabel}] Gemini API error:`, err);
+export class GeminiServiceError extends Error {
+  readonly statusCode: number;
+  readonly code: 'RATE_LIMIT' | 'QUOTA_EXHAUSTED' | 'UNAVAILABLE' | 'AUTH_ERROR' | 'UPSTREAM_ERROR';
 
-  const lower = raw.toLowerCase();
-  if (
-    lower.includes('429') ||
-    lower.includes('resource_exhausted') ||
-    lower.includes('quota')
+  constructor(
+    message: string,
+    statusCode: number,
+    code: 'RATE_LIMIT' | 'QUOTA_EXHAUSTED' | 'UNAVAILABLE' | 'AUTH_ERROR' | 'UPSTREAM_ERROR'
   ) {
-    return 'O Mentor IA atingiu o limite temporário de solicitações. Aguarde alguns instantes e tente novamente.';
+    super(message);
+    this.name = 'GeminiServiceError';
+    this.statusCode = statusCode;
+    this.code = code;
   }
+}
+
+function getRawErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (typeof err === 'string') return err;
+  try {
+    return JSON.stringify(err);
+  } catch {
+    return String(err ?? '');
+  }
+}
+
+export function getGeminiErrorStatus(err: unknown): number | null {
+  if (err && typeof err === 'object') {
+    const candidate = err as { status?: unknown; code?: unknown };
+    if (typeof candidate.status === 'number' && Number.isFinite(candidate.status)) {
+      return candidate.status;
+    }
+    if (typeof candidate.code === 'number' && Number.isFinite(candidate.code)) {
+      return candidate.code;
+    }
+  }
+  const raw = getRawErrorMessage(err);
+  const match = raw.match(/"code"\s*:\s*(\d{3})|\b(400|401|403|404|429|500|502|503|504)\b/);
+  if (match) {
+    const parsed = Number(match[1] || match[2]);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+export function isGeminiQuotaExhaustedPermanently(err: unknown): boolean {
+  const lower = getRawErrorMessage(err).toLowerCase();
   if (
-    lower.includes('401') ||
-    lower.includes('403') ||
+    lower.includes('limit: 0') ||
+    lower.includes('limit:0') ||
+    lower.includes('"limit":"0"') ||
+    lower.includes('billing') ||
+    lower.includes('requestsperday') ||
+    lower.includes('per_day') ||
+    lower.includes('per day') ||
+    lower.includes('daily quota') ||
+    lower.includes('exceeded your current quota')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function isGeminiAuthError(err: unknown): boolean {
+  const status = getGeminiErrorStatus(err);
+  if (status === 401 || status === 403) return true;
+  const lower = getRawErrorMessage(err).toLowerCase();
+  return (
     lower.includes('api key') ||
     lower.includes('api_key') ||
     lower.includes('unauthenticated') ||
     lower.includes('permission_denied') ||
     lower.includes('access_token_type_unsupported')
-  ) {
-    return 'O Mentor IA está temporariamente indisponível neste ambiente. Tente novamente em breve.';
+  );
+}
+
+export function isGeminiRateLimitOrUnavailable(err: unknown): boolean {
+  const status = getGeminiErrorStatus(err);
+  if (status === 429 || status === 503 || status === 504) return true;
+  const lower = getRawErrorMessage(err).toLowerCase();
+  return (
+    lower.includes('resource_exhausted') ||
+    lower.includes('quota') ||
+    lower.includes('unavailable') ||
+    lower.includes('overloaded') ||
+    lower.includes('deadline_exceeded')
+  );
+}
+
+export function isGeminiRetryableError(err: unknown): boolean {
+  if (isGeminiAuthError(err) || isGeminiQuotaExhaustedPermanently(err)) {
+    return false;
   }
-  return 'Não foi possível consultar o Mentor IA no momento. Tente novamente em instantes.';
+  const status = getGeminiErrorStatus(err);
+  if (status === 400 || status === 404) {
+    return false;
+  }
+  return isGeminiRateLimitOrUnavailable(err);
+}
+
+function parseRetryDelayMs(err: unknown, maxDelayMs: number): number | null {
+  const raw = getRawErrorMessage(err);
+  const match = raw.match(/retry(?:delay["']?\s*[:=]\s*["']?|\s+in\s+)(\d+(?:\.\d+)?)\s*s/i);
+  if (!match) return null;
+  const seconds = Number(match[1]);
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  return Math.min(maxDelayMs, Math.round(seconds * 1000));
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function withGeminiRetry<T>(
+  operation: (attempt: number) => Promise<T>,
+  options: {
+    maxRetries?: number;
+    baseDelayMs?: number;
+    maxDelayMs?: number;
+    contextLabel?: string;
+  } = {}
+): Promise<T> {
+  const maxRetries = options.maxRetries ?? 2;
+  const baseDelayMs = options.baseDelayMs ?? 900;
+  const maxDelayMs = options.maxDelayMs ?? 4500;
+  const label = options.contextLabel ?? 'GenAI';
+
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await operation(attempt);
+    } catch (err: unknown) {
+      lastError = err;
+      if (attempt >= maxRetries || !isGeminiRetryableError(err)) {
+        throw err;
+      }
+      const serverHintMs = parseRetryDelayMs(err, maxDelayMs);
+      const jitterMs = Math.floor(Math.random() * 250);
+      const expDelayMs = Math.min(maxDelayMs, baseDelayMs * Math.pow(2, attempt) + jitterMs);
+      const waitMs = serverHintMs !== null ? Math.max(serverHintMs, baseDelayMs) : expDelayMs;
+      console.warn(
+        `[Via_texto ${label}] Tentativa ${attempt + 1}/${maxRetries + 1} recebeu erro transitório (${getGeminiErrorStatus(err) ?? 'network'}). Nova tentativa em ${waitMs}ms.`
+      );
+      await sleep(waitMs);
+    }
+  }
+  throw lastError;
+}
+
+export function createGeminiServiceError(
+  err: unknown,
+  contextLabel = 'Mentor IA'
+): GeminiServiceError {
+  if (err instanceof GeminiServiceError) return err;
+
+  const raw = getRawErrorMessage(err);
+  const status = getGeminiErrorStatus(err);
+  console.error(`[Via_texto ${contextLabel}] Gemini API error (status=${status ?? 'n/a'}):`, err);
+
+  const lower = raw.toLowerCase();
+
+  if (isGeminiAuthError(err)) {
+    return new GeminiServiceError(
+      'O Mentor IA está temporariamente indisponível neste ambiente. Tente novamente em breve.',
+      503,
+      'AUTH_ERROR'
+    );
+  }
+
+  if (isGeminiQuotaExhaustedPermanently(err)) {
+    return new GeminiServiceError(
+      'A cota da API do Mentor IA foi atingida para este plano. Verifique a cota ou o faturamento configurado no servidor, ou tente novamente após a renovação do limite.',
+      429,
+      'QUOTA_EXHAUSTED'
+    );
+  }
+
+  if (
+    status === 429 ||
+    lower.includes('429') ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('quota')
+  ) {
+    return new GeminiServiceError(
+      'O Mentor IA atingiu o limite temporário de solicitações por minuto. Aguarde alguns segundos e tente novamente.',
+      429,
+      'RATE_LIMIT'
+    );
+  }
+
+  if (
+    status === 503 ||
+    status === 504 ||
+    lower.includes('unavailable') ||
+    lower.includes('overloaded') ||
+    lower.includes('deadline_exceeded')
+  ) {
+    return new GeminiServiceError(
+      'O serviço do Mentor IA está temporariamente sobrecarregado. Tente novamente em instantes.',
+      503,
+      'UNAVAILABLE'
+    );
+  }
+
+  return new GeminiServiceError(
+    'Não foi possível consultar o Mentor IA no momento. Tente novamente em instantes.',
+    500,
+    'UPSTREAM_ERROR'
+  );
+}
+
+export function formatUserFriendlyGeminiError(err: unknown, contextLabel = 'Mentor IA'): string {
+  return createGeminiServiceError(err, contextLabel).message;
 }
 
 export function getGeminiClient(): GoogleGenAI {

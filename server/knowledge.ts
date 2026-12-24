@@ -15,7 +15,9 @@ import {
   GEMINI_MODELS,
   getGeminiClient,
   isGeminiConfigured,
+  isGeminiQuotaExhaustedPermanently,
   recordGenAiUsage,
+  withGeminiRetry,
 } from './gemini.ts';
 
 const require = createRequire(import.meta.url);
@@ -149,16 +151,29 @@ async function embedTexts(
   const results: (number[] | null)[] = new Array(texts.length).fill(null);
 
   const BATCH = 16;
+  const BATCH_PAUSE_MS = 150;
   let totalCharsEmbedded = 0;
   let successfulBatches = 0;
 
   for (let i = 0; i < texts.length; i += BATCH) {
+    if (i > 0) {
+      await new Promise((resolve) => setTimeout(resolve, BATCH_PAUSE_MS));
+    }
     const slice = texts.slice(i, i + BATCH);
     try {
-      const response = await ai.models.embedContent({
-        model: GEMINI_MODELS.EMBEDDING,
-        contents: slice,
-      });
+      const response = await withGeminiRetry(
+        () =>
+          ai.models.embedContent({
+            model: GEMINI_MODELS.EMBEDDING,
+            contents: slice,
+          }),
+        {
+          maxRetries: 2,
+          baseDelayMs: 1000,
+          maxDelayMs: 5000,
+          contextLabel: 'Embedding',
+        }
+      );
       const embeddings = response.embeddings || [];
       for (let j = 0; j < slice.length; j++) {
         const vals = embeddings[j]?.values;
@@ -168,8 +183,14 @@ async function embedTexts(
         }
       }
       successfulBatches += 1;
-    } catch (err) {
+    } catch (err: unknown) {
       console.warn('[Via_texto] Embedding batch skipped, falling back to lexical search:', err);
+      if (isGeminiQuotaExhaustedPermanently(err)) {
+        console.warn(
+          '[Via_texto] Permanent embedding quota reached; aborting remaining batches and using lexical search.'
+        );
+        break;
+      }
     }
   }
 

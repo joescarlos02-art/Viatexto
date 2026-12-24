@@ -64,7 +64,11 @@ import {
   extractDocxText,
   extractWdzText,
 } from './server/knowledge.ts';
-import { getGenAiUsageSummary, getTokenAuditReport } from './server/gemini.ts';
+import {
+  GeminiServiceError,
+  getGenAiUsageSummary,
+  getTokenAuditReport,
+} from './server/gemini.ts';
 import { runInvisibleMentor, runKnowledgeConversation } from './server/mentor.ts';
 import {
   attachWebSocketServer,
@@ -1113,10 +1117,13 @@ app.post('/api/mentor', requireAuth, async (req: AuthedRequest, res) => {
     });
 
     res.json(result);
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[Via_texto Mentor] Error:', err);
-    res.status(500).json({
-      error: err?.message || 'Erro ao consultar o Mentor IA.',
+    const statusCode = err instanceof GeminiServiceError ? err.statusCode : 500;
+    const message = err instanceof Error ? err.message : 'Erro ao consultar o Mentor IA.';
+    res.status(statusCode).json({
+      error: message,
+      ...(err instanceof GeminiServiceError ? { code: err.code } : {}),
     });
   }
 });
@@ -1566,9 +1573,15 @@ app.post('/api/knowledge/ask', requireAuth, async (req: AuthedRequest, res) => {
       history,
     });
     res.json(result);
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[Via_texto KB Ask] Error:', err);
-    res.status(500).json({ error: err?.message || 'Erro ao consultar a IA conversacional.' });
+    const statusCode = err instanceof GeminiServiceError ? err.statusCode : 500;
+    const message =
+      err instanceof Error ? err.message : 'Erro ao consultar a IA conversacional.';
+    res.status(statusCode).json({
+      error: message,
+      ...(err instanceof GeminiServiceError ? { code: err.code } : {}),
+    });
   }
 });
 

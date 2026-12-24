@@ -4,9 +4,12 @@ import { db } from '../src/db/index.ts';
 import { mentorLogs } from '../src/db/schema.ts';
 import {
   GEMINI_MODELS,
-  formatUserFriendlyGeminiError,
+  type GeminiModelName,
+  createGeminiServiceError,
   getGeminiClient,
+  isGeminiRateLimitOrUnavailable,
   recordGenAiUsage,
+  withGeminiRetry,
 } from './gemini.ts';
 import { searchKnowledgeChunks } from './knowledge.ts';
 
@@ -51,6 +54,78 @@ function formatCompactHistory(
     .join('\n\n');
 }
 
+async function generateWithFallback(params: {
+  primaryModel: GeminiModelName;
+  contents: string;
+  systemInstruction: string;
+  contextLabel: string;
+}): Promise<{
+  text: string;
+  usedModel: GeminiModelName;
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+    totalTokenCount?: number;
+  };
+}> {
+  const ai = getGeminiClient();
+  const modelsToTry: GeminiModelName[] =
+    params.primaryModel === GEMINI_MODELS.FALLBACK_CHAT
+      ? [params.primaryModel]
+      : [params.primaryModel, GEMINI_MODELS.FALLBACK_CHAT];
+
+  let lastError: unknown;
+
+  for (let i = 0; i < modelsToTry.length; i++) {
+    const candidateModel = modelsToTry[i];
+    const isFallback = i > 0;
+    try {
+      const response = await withGeminiRetry(
+        () =>
+          ai.models.generateContent({
+            model: candidateModel,
+            contents: params.contents,
+            config: {
+              systemInstruction: params.systemInstruction,
+              thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+            },
+          }),
+        {
+          maxRetries: isFallback ? 1 : 2,
+          baseDelayMs: isFallback ? 1000 : 900,
+          maxDelayMs: 4500,
+          contextLabel: `${params.contextLabel}:${candidateModel}`,
+        }
+      );
+
+      if (isFallback) {
+        console.info(
+          `[Via_texto ${params.contextLabel}] Fallback bem-sucedido usando o modelo ${candidateModel}.`
+        );
+      }
+
+      return {
+        text: response.text?.trim() || '',
+        usedModel: candidateModel,
+        usageMetadata: response.usageMetadata,
+      };
+    } catch (err: unknown) {
+      lastError = err;
+      const canTryNext = i < modelsToTry.length - 1 && isGeminiRateLimitOrUnavailable(err);
+      if (canTryNext) {
+        console.warn(
+          `[Via_texto ${params.contextLabel}] Modelo ${candidateModel} atingiu limite/indisponibilidade. Tentando fallback para ${modelsToTry[i + 1]}...`
+        );
+        continue;
+      }
+      throw createGeminiServiceError(err, params.contextLabel);
+    }
+  }
+
+  throw createGeminiServiceError(lastError, params.contextLabel);
+}
+
 export async function runInvisibleMentor(params: {
   userId: string;
   scriptId?: string;
@@ -61,7 +136,7 @@ export async function runInvisibleMentor(params: {
   scriptTitle?: string;
   history?: MentorMessageInput[];
 }): Promise<{ reply: string; principlesApplied: number; model: string }> {
-  const ai = getGeminiClient();
+  getGeminiClient();
 
   const isSceneAnalysis = params.mode === 'analyze_scene';
   const model = isSceneAnalysis ? GEMINI_MODELS.SCENE_ANALYSIS : GEMINI_MODELS.FAST_CHAT;
@@ -103,35 +178,29 @@ Entregue uma mentoria prática estruturada em:
     userTaskPrompt = `${historyLines ? `HISTÓRICO RECENTE DA CONVERSA:\n${historyLines}\n\n` : ''}PERGUNTA DO ROTEIRISTA (${params.scriptTitle || 'Projeto atual'}):\n${params.message || ''}${activeSceneSnippet}`;
   }
 
-  // Unified low-cost routing:
-  // - both analyze_scene and chat use gemini-3.5-flash-lite with ThinkingLevel.MINIMAL
+  // Unified low-cost routing with automatic retry + fallback to gemini-helium on 429/503
   let reply = 'Não consegui formular a mentoria neste momento. Tente novamente.';
-  try {
-    const response = await ai.models.generateContent({
-      model,
-      contents: `${userTaskPrompt}${silentPrinciplesBlock}`,
-      config: {
-        systemInstruction: INVISIBLE_MENTOR_SYSTEM_INSTRUCTION,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
-      },
-    });
+  let usedModel: GeminiModelName = model;
+  const generated = await generateWithFallback({
+    primaryModel: model,
+    contents: `${userTaskPrompt}${silentPrinciplesBlock}`,
+    systemInstruction: INVISIBLE_MENTOR_SYSTEM_INSTRUCTION,
+    contextLabel: 'Mentor',
+  });
+  usedModel = generated.usedModel;
+  reply = generated.text || reply;
 
-    const usage = response.usageMetadata;
-    void recordGenAiUsage({
-      model,
-      operation: params.mode,
-      userId: params.userId,
-      promptTokens: usage?.promptTokenCount,
-      outputTokens: usage?.candidatesTokenCount,
-      thinkingTokens: usage?.thoughtsTokenCount,
-      totalTokens: usage?.totalTokenCount,
-      thinkingLevel: 'MINIMAL',
-    });
-
-    reply = response.text?.trim() || reply;
-  } catch (err: any) {
-    throw new Error(formatUserFriendlyGeminiError(err, 'Mentor'));
-  }
+  const usage = generated.usageMetadata;
+  void recordGenAiUsage({
+    model: usedModel,
+    operation: params.mode,
+    userId: params.userId,
+    promptTokens: usage?.promptTokenCount,
+    outputTokens: usage?.candidatesTokenCount,
+    thinkingTokens: usage?.thoughtsTokenCount,
+    totalTokens: usage?.totalTokenCount,
+    thinkingLevel: 'MINIMAL',
+  });
 
   try {
     await db.insert(mentorLogs).values({
@@ -151,7 +220,7 @@ Entregue uma mentoria prática estruturada em:
     console.error('[Via_texto Mentor] Failed to write mentor_logs:', err);
   }
 
-  return { reply, principlesApplied: hits.length, model };
+  return { reply, principlesApplied: hits.length, model: usedModel };
 }
 
 export async function runKnowledgeConversation(params: {
@@ -164,7 +233,7 @@ export async function runKnowledgeConversation(params: {
   matchedExcerpts: Array<{ score: number }>;
   model: string;
 }> {
-  const ai = getGeminiClient();
+  getGeminiClient();
   const model = GEMINI_MODELS.FAST_CHAT;
   const hits = await searchKnowledgeChunks(params.question, 5, params.userId);
 
@@ -183,32 +252,26 @@ export async function runKnowledgeConversation(params: {
 
   const prompt = `${historyText ? `HISTÓRICO:\n${historyText}\n\n` : ''}${contextBlock}\n\nDÚVIDA DO USUÁRIO:\n${params.question}`;
 
-  let answer = 'Não foi possível responder à consulta neste momento.';
-  try {
-    const response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        systemInstruction: KNOWLEDGE_ASSISTANT_SYSTEM_INSTRUCTION,
-      },
-    });
+  const generated = await generateWithFallback({
+    primaryModel: model,
+    contents: prompt,
+    systemInstruction: KNOWLEDGE_ASSISTANT_SYSTEM_INSTRUCTION,
+    contextLabel: 'KB Chat',
+  });
+  const usedModel: GeminiModelName = generated.usedModel;
+  const answer = generated.text || 'Não foi possível responder à consulta neste momento.';
 
-    const usage = response.usageMetadata;
-    void recordGenAiUsage({
-      model,
-      operation: 'kb_chat',
-      userId: params.userId,
-      promptTokens: usage?.promptTokenCount,
-      outputTokens: usage?.candidatesTokenCount,
-      thinkingTokens: usage?.thoughtsTokenCount,
-      totalTokens: usage?.totalTokenCount,
-      thinkingLevel: 'MINIMAL',
-    });
-
-    answer = response.text?.trim() || answer;
-  } catch (err: any) {
-    throw new Error(formatUserFriendlyGeminiError(err, 'KB Chat'));
-  }
+  const usage = generated.usageMetadata;
+  void recordGenAiUsage({
+    model: usedModel,
+    operation: 'kb_chat',
+    userId: params.userId,
+    promptTokens: usage?.promptTokenCount,
+    outputTokens: usage?.candidatesTokenCount,
+    thinkingTokens: usage?.thoughtsTokenCount,
+    totalTokens: usage?.totalTokenCount,
+    thinkingLevel: 'MINIMAL',
+  });
 
   try {
     await db.insert(mentorLogs).values({
@@ -231,6 +294,6 @@ export async function runKnowledgeConversation(params: {
     matchedExcerpts: hits.map((h) => ({
       score: h.score,
     })),
-    model,
+    model: usedModel,
   };
 }
