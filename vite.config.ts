@@ -20,8 +20,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -29,7 +29,7 @@ export default defineConfig(() => {
 
           // Bundle standalone offline folder launchers into dist/ so the entire
           // dist/ directory can be copied anywhere and run 100% offline.
-          const offlineDir = path.resolve(__dirname, 'offline');
+          const offlineDir = path.resolve(import.meta.dirname, 'offline');
           if (fs.existsSync(distDir) && fs.existsSync(offlineDir)) {
             fs.cpSync(offlineDir, distDir, {recursive: true, force: true});
             for (const execFile of [
@@ -52,7 +52,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

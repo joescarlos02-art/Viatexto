@@ -1,0 +1,104 @@
+name: viatexto
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: viatexto-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SQL_DB_NAME:-viatexto}
+      POSTGRES_USER: ${SQL_ADMIN_USER:-viatexto_admin}
+      POSTGRES_PASSWORD: ${SQL_ADMIN_PASSWORD:?Defina SQL_ADMIN_PASSWORD no arquivo .env}
+      APP_DB_USER: ${SQL_USER:-viatexto_app}
+      APP_DB_PASSWORD: ${SQL_PASSWORD:?Defina SQL_PASSWORD no arquivo .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./deploy/hostinger/init-db.sh:/docker-entrypoint-initdb.d/10-init-app-user.sh:ro
+    networks:
+      - viatexto_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_ADMIN_USER:-viatexto_admin} -d ${SQL_DB_NAME:-viatexto}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: viatexto-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_URL: ${APP_URL:-https://viatexto.com}
+      PUBLIC_APP_DOMAIN: ${PUBLIC_APP_DOMAIN:-viatexto.com}
+      SQL_HOST: postgres
+      SQL_PORT: "5432"
+      SQL_DB_NAME: ${SQL_DB_NAME:-viatexto}
+      SQL_USER: ${SQL_USER:-viatexto_app}
+      SQL_PASSWORD: ${SQL_PASSWORD:?Defina SQL_PASSWORD no arquivo .env}
+      SQL_ADMIN_USER: ${SQL_ADMIN_USER:-viatexto_admin}
+      SQL_ADMIN_PASSWORD: ${SQL_ADMIN_PASSWORD:?Defina SQL_ADMIN_PASSWORD no arquivo .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - viatexto_internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: viatexto-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    depends_on:
+      - app
+    networks:
+      - viatexto_internal
+    # Auto-reload nginx every 6h to pick up renewed Let's Encrypt certificates
+    command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: viatexto-certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done;'"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  viatexto_internal:
+    driver: bridge
+
+volumes:
+  postgres_data:

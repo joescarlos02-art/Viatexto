@@ -1,0 +1,26 @@
+# Dependencies & build output
+node_modules
+dist
+server.js
+
+# Secrets & environment files (never bake into image)
+.env
+.env.*
+!.env.example
+
+# VCS, IDE & platform artifacts
+.git
+.gitignore
+.aistudio
+.vscode
+.idea
+
+# VPS runtime data & backups
+backups
+certbot
+deploy
+nginx
+*.log
+*.sql
+*.sql.gz
+*.zip
