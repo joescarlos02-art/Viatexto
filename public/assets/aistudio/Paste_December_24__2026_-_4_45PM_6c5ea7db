@@ -1,0 +1,480 @@
+Estado:	Conectando 177.7.62.120:22...
+Estado:	A chave do host é confiável
+Estado:	Obtendo lista de pastas...
+Estado:	Listagem do diretório "/root" bem sucedida
+Estado:	Recuperando listagem do diretório de "/root/.cache"...
+Estado:	Listagem do diretório "/root/.cache" bem sucedida
+Estado:	Conectando 177.7.62.120:22...
+Estado:	Conectando 177.7.62.120:22...
+Estado:	A chave do host é confiável
+Estado:	A chave do host é confiável
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\index.html
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 8.803 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\favicon.svg
+Estado:	Recuperando listagem do diretório de "/root/.cache/public"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	Transferência do arquivo bem sucedida, transferência de 73.695 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\robots.txt
+Estado:	Recuperando listagem do diretório de "/root/.cache/public"...
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\public\favicon.svg" "/root/.cache/public/favicon.svg"
+Estado:	Transferência do arquivo bem sucedida, transferência de 507 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\sitemap.xml
+Estado:	Transferência do arquivo bem sucedida, transferência de 611 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\og-image.jpg
+Estado:	Transferência do arquivo bem sucedida, transferência de 123 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\Screenshot_6_acd48eac.png
+Estado:	Recuperando listagem do diretório de "/root/.cache/public/assets/aistudio"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	Transferência do arquivo bem sucedida, transferência de 100.335 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\downloaded-logs-20261211-175810_c4a1a3dc.json
+Estado:	Recuperando listagem do diretório de "/root/.cache/public/assets/aistudio"...
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\public\assets\aistudio\Screenshot_6_acd48eac.png" "/root/.cache/public/assets/aistudio/Screenshot_6_acd48eac.png"
+Estado:	Transferência do arquivo bem sucedida, transferência de 40.104 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_01d8ae53.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 71.712 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_0247b616.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 21.005 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_04111aa2.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 99.981 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_05f374b8.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 92.456 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_06f2f576.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 65.725 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_08ac4fe3.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 21.829 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_0a9e0238.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 5.239 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_0b84a460.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 23.205 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_0d67088d.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 16.678 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_0e54e1aa.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 18.671 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_109dd41b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 133.176 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_10ad6a53.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 137.108 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_13f45981.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 19.130 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_14398764.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 131.167 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_17f29786.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 20.263 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_18dde2ad.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 38.546 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_1e42578e.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 110.555 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_209660bc.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 6.881 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2180ed14.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 26.000 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2204ea1c.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 252.694 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_223d0e16.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 81.817 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_23de91c9.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 29.995 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2552b674.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 44.748 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_27166c2c.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 61.811 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_28212b0b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 25.165 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_28fad596.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 2.273 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2bb3fd5b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 49.745 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2d5d5492.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 44.891 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2e91675d.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 28.500 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2ed1d926.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 94.137 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2f68ea70.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 26.769 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_2f7e45cb.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 30.584 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_3187cba0.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 84.760 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_3230c330.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 72.826 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_33e8d29b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 139.871 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_374dfa77.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 168.180 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_38bc5fa7.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 66.630 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_3b67d3cf.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 18.929 bytes em 1 segundo
+Estado:	Transferência do arquivo bem sucedida, transferência de 71.969 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_3c6ee958.png
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_403526f0.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 54.967 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_41b33ede.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 81.039 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_43b7565e.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 186.767 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_44c228f0.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 114.831 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_477e53d7.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 91.586 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_478d9679.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 58.985 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_48ed0083.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 195.855 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_4a4b2646.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 308.958 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_4df3292d.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 72.669 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_4ec5525c.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 22.862 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_4f50acf5.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 431.576 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_508358b5.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 93.204 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_50ab9b09.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 23.667 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_50edc0ee.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 164.527 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_53759711.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 3.741 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_5400d919.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 53.870 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_56e21e40.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 91.720 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_57332a94.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 15.945 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_58b95fa6.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 156.054 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_5a092436.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 128.032 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_5b866ab5.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 97.966 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_5c322558.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 96.706 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_64655ff5.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 211.584 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_64c015ad.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 90.278 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_64ce1e5f.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 108.249 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_65386f89.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 141.083 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_65a3301d.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 47.341 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_65d19ba8.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 137.585 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_67edc578.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 28.095 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_6e03f64a.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 258.905 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_75c86fc8.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 112.977 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_7778c909.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 12.561 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_783176c4.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 70.513 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_796a8c59.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 64.745 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_7a01e295.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 60.449 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_7ca116a9.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 32.375 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_7fe62017.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 37.364 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_80b13a35.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 265.990 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_8118c5f3.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 112.531 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_8511a8a0.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 86.418 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_8beaeab5.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 23.215 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_94c3a95a.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 59.309 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_95690ac5.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 53.019 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_98fd1f19.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 19.463 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_9b4d322c.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 2.243 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_9b5cbc0b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 122.445 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_9f0e0fca.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 201.515 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_a1554521.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 21.834 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_a739c8fd.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 96.349 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_a865238a.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 213.323 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_a91a9bdb.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 32.090 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_aaec4745.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 12.022 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_ab52f439.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 217.945 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_ae342e4b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 122.440 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_afccf509.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 60.960 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_b17f2b27.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 27.011 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_b4691ad2.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 137.645 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_b4f02512.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 49.342 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_b57491ae.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 280.397 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_b5964b65.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 25.819 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_b70fe8da.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 31.404 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_b7957964.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 38.233 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_c149aced.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 10.038 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_c48a7e59.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 57.295 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_c8aa758d.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 96.365 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_cdf260f9.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 99.004 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_d89f037a.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 98.176 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_daa7f795.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 105.249 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_dfde937e.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 40.702 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_e12c1dcf.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 241.933 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_ed363674.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 256.901 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_efb5b6a5.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 111.087 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_f706e0fe.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 156.833 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_fa9d24ed.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 156.114 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_010e6a42.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 92.370 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_038e70d7.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 46.708 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_07707db8.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 64.843 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_098379db.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 50.717 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_0bbc9d3b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 142.040 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_0cf00c39.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 153.658 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_17fbfc18.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 13.172 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_1ce501a6.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 88.847 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_20edddf3.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 69.361 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_327174de.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 180.033 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_3c8342ab.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 63.783 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_3d3dabe8.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 14.277 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_5e5832d2.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 158.085 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_5e7c4f9d.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 15.200 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_63d5410b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 168.610 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_6d76004b.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 47.158 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_7d37f72c.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 48.539 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_92c65c7f.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 93.806 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_9846ea46.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 114.854 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_9e466915.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 82.875 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_adc251a1.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 88.206 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_aeccf35d.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 118.560 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_bf5af66c.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 182.656 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_c6066ea1.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 100.166 bytes em 1 segundo
+Estado:	Transferência do arquivo bem sucedida, transferência de 138.753 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_d33f661a.png
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_e83a2fb0.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 55.875 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\public\assets\aistudio\image_fd08aa86.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 49.759 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\adminControl.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/server"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 103.744 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\auth.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/server"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\server\adminControl.ts" "/root/.cache/server/adminControl.ts"
+Comando:	put "E:\viatexto\Viatexto-main\server\auth.ts" "/root/.cache/server/auth.ts"
+Estado:	Transferência do arquivo bem sucedida, transferência de 21.729 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\billing.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/server"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 17.474 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\businessModel.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/server"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 16.262 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\db.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 29.771 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\gemini.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 9.560 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\knowledge.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 25.451 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\mentor.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 30.218 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\offlineBundle.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 11.538 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\platformSettings.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 8.901 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\ws.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 7.768 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\server\seo.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 11.876 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\App.tsx
+Estado:	Recuperando listagem do diretório de "/root/.cache/src"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 15.877 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\index.css
+Estado:	Recuperando listagem do diretório de "/root/.cache/src"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\src\App.tsx" "/root/.cache/src/App.tsx"
+Comando:	put "E:\viatexto\Viatexto-main\src\index.css" "/root/.cache/src/index.css"
+Estado:	Transferência do arquivo bem sucedida, transferência de 26.215 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\main.tsx
+Estado:	Recuperando listagem do diretório de "/root/.cache/src"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 7.697 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\types.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/src"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 159 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\AdminContentPanel.tsx
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/components"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 14.079 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\AdminPlatformControlsPanel.tsx
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/components"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\src\components\AdminContentPanel.tsx" "/root/.cache/src/components/AdminContentPanel.tsx"
+Comando:	put "E:\viatexto\Viatexto-main\src\components\AdminPlatformControlsPanel.tsx" "/root/.cache/src/components/AdminPlatformControlsPanel.tsx"
+Estado:	Transferência do arquivo bem sucedida, transferência de 22.028 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\AdminSubscriptionsPanel.tsx
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/components"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 16.622 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\AdminUsersPanel.tsx
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/components"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 17.448 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\AdminView.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 30.217 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\AuthView.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 47.122 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\BrandLogo.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 19.450 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\BusinessModelPanel.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 1.012 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\DashboardView.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 38.996 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\EditorWorkspace.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 50.693 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\KnowledgeHubView.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 180.655 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\LegalView.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 64.706 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\PanelSplitter.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 26.463 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\PresentationDeckView.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 8.888 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\PricingView.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 64.852 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\StoryViews.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 46.185 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\components\TokenAuditPanel.tsx
+Estado:	Transferência do arquivo bem sucedida, transferência de 24.481 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\db\drizzle.config.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/db"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 39.713 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\db\index.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/db"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\src\db\drizzle.config.ts" "/root/.cache/src/db/drizzle.config.ts"
+Comando:	put "E:\viatexto\Viatexto-main\src\db\index.ts" "/root/.cache/src/db/index.ts"
+Estado:	Transferência do arquivo bem sucedida, transferência de 949 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\db\schema.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/db"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 974 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\api.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/lib"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\src\lib\api.ts" "/root/.cache/src/lib/api.ts"
+Estado:	Transferência do arquivo bem sucedida, transferência de 8.235 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\exporters.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/lib"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 1.723 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\firebase-admin.ts
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/lib"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 324 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\firebase.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 55.601 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\fountainUtils.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 1.303 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\googleDrive.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 12.945 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\offlineCache.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 13.207 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\presentationDeckPdf.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 31.591 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\screenplayExtension.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 62.775 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\lib\storyIntelligence.ts
+Estado:	Transferência do arquivo bem sucedida, transferência de 8.866 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\deck_collaboration_room_1796587883923.jpg
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/assets/images"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 18.106 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\deck_cover_cinema_studio_1796587883309.jpg
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/assets/images"...
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Erro:	Não foi possível abrir o diretório: Recebido erro SSH_FX_NO_SUCH_FILE com descrição 'No such file'
+Estado:	A criação do diretório foi bem-sucedida.
+Comando:	put "E:\viatexto\Viatexto-main\src\assets\images\deck_collaboration_room_1796587883923.jpg" "/root/.cache/src/assets/images/deck_collaboration_room_1796587883923.jpg"
+Comando:	put "E:\viatexto\Viatexto-main\src\assets\images\deck_cover_cinema_studio_1796587883309.jpg" "/root/.cache/src/assets/images/deck_cover_cinema_studio_1796587883309.jpg"
+Estado:	Transferência do arquivo bem sucedida, transferência de 784.562 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\deck_production_set_1796587884768.jpg
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/assets/images"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 829.222 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\home_story_cards_desk_1795894964128.jpg
+Estado:	Recuperando listagem do diretório de "/root/.cache/src/assets/images"...
+Estado:	Transferência do arquivo bem sucedida, transferência de 776.244 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\home_studio_binder_banner_1795894965485.jpg
+Estado:	Transferência do arquivo bem sucedida, transferência de 738.097 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\home_writers_room_hero_1795894961658.jpg
+Estado:	Transferência do arquivo bem sucedida, transferência de 713.058 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\viatexto_brand_dark_gold.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 677.714 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\viatexto_brand_light_bronze.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 49.148 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\viatexto_brand_swiss_dark.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 48.745 bytes em 1 segundo
+Estado:	Iniciando o envio de E:\viatexto\Viatexto-main\src\assets\images\viatexto_brand_swiss_light.png
+Estado:	Transferência do arquivo bem sucedida, transferência de 47.732 bytes em 1 segundo
+Estado:	Transferência do arquivo bem sucedida, transferência de 46.990 bytes em 1 segundo
+Estado:	Recuperando listagem do diretório de "/root/.cache"...
+Estado:	Listagem do diretório "/root/.cache" bem sucedida
