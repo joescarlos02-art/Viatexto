@@ -71,6 +71,12 @@ import {
 } from './server/gemini.ts';
 import { runInvisibleMentor, runKnowledgeConversation } from './server/mentor.ts';
 import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  renderSeoHtml,
+  resolvePublicBaseUrl,
+} from './server/seo.ts';
+import {
   attachWebSocketServer,
   broadcastRoomEvent,
   getRealtimeStats,
@@ -2084,9 +2090,26 @@ async function startServer(): Promise<void> {
 
   const distDir = path.resolve(process.cwd(), 'dist');
   const distIndexPath = path.join(distDir, 'index.html');
+  const rootIndexPath = path.resolve(process.cwd(), 'index.html');
   const isProduction = process.env.NODE_ENV === 'production' && fs.existsSync(distIndexPath);
 
+  app.get('/robots.txt', (req, res) => {
+    const baseUrl = resolvePublicBaseUrl(req);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(buildRobotsTxt(baseUrl));
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const baseUrl = resolvePublicBaseUrl(req);
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(buildSitemapXml(baseUrl));
+  });
+
   if (isProduction) {
+    const prodTemplateHtml = fs.readFileSync(distIndexPath, 'utf8');
+
     app.use(
       '/assets',
       express.static(path.join(distDir, 'assets'), {
@@ -2106,19 +2129,57 @@ async function startServer(): Promise<void> {
     app.use('/api', (_req, res) => {
       res.status(404).json({ error: 'Rota não encontrada.' });
     });
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      const hasEditorQuery = Boolean(
+        (typeof req.query.script === 'string' && req.query.script.trim()) ||
+          (typeof req.query.share === 'string' && req.query.share.trim())
+      );
+      const baseUrl = resolvePublicBaseUrl(req);
+      const html = renderSeoHtml(prodTemplateHtml, req.path, hasEditorQuery, baseUrl);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(distIndexPath);
+      res.send(html);
     });
-    console.log('[Via_texto] Running in production static mode from dist/');
+    console.log('[Via_texto] Running in production static mode from dist/ (with landing SSR/SEO)');
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: false, allowedHosts: true as const },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
-    console.log('[Via_texto] Running in Vite middleware mode');
+    app.use('/api', (_req, res) => {
+      res.status(404).json({ error: 'Rota não encontrada.' });
+    });
+    app.get('*', async (req, res, next) => {
+      try {
+        if (req.path.startsWith('/ws/')) {
+          next();
+          return;
+        }
+        const accept = req.headers.accept || '';
+        const looksLikeAsset = /\.[a-zA-Z0-9]+$/.test(req.path) && !req.path.endsWith('.html');
+        if (looksLikeAsset || (accept && !accept.includes('text/html') && !accept.includes('*/*'))) {
+          next();
+          return;
+        }
+        const rawTemplate = fs.readFileSync(rootIndexPath, 'utf8');
+        const hasEditorQuery = Boolean(
+          (typeof req.query.script === 'string' && req.query.script.trim()) ||
+            (typeof req.query.share === 'string' && req.query.share.trim())
+        );
+        const baseUrl = resolvePublicBaseUrl(req);
+        const seoHtml = renderSeoHtml(rawTemplate, req.path, hasEditorQuery, baseUrl);
+        const transformed = await vite.transformIndexHtml(req.originalUrl, seoHtml);
+        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(transformed);
+      } catch (err) {
+        if (err instanceof Error) {
+          vite.ssrFixStacktrace(err);
+        }
+        next(err);
+      }
+    });
+    console.log('[Via_texto] Running in Vite middleware mode (with landing SSR/SEO)');
   }
 
   const port = Number(process.env.PORT) || 3000;

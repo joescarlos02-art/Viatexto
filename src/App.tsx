@@ -172,6 +172,24 @@ export default function App() {
     }
   }, [darkMode]);
 
+  useEffect(() => {
+    const titles: Record<AppView, string> = {
+      dashboard: 'Via_texto — Estúdio Colaborativo de Roteiros',
+      editor: 'Editor — Via_texto',
+      knowledge: 'Pesquisa — Via_texto',
+      admin: 'Painel Admin — Via_texto',
+      pricing: 'Planos e Assinaturas — Via_texto',
+      presentation: 'Apresentação — Via_texto',
+      terms: 'Termos de Uso — Via_texto',
+      privacy: 'Política de Privacidade (LGPD) — Via_texto',
+    };
+    document.title = titles[view];
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical && window.location.protocol !== 'file:') {
+      canonical.href = `${window.location.origin}${window.location.pathname}`;
+    }
+  }, [view]);
+
   // Handle direct shared screenplay links (?script=...&share=...), /admin, /planos, /apresentacao, /termos, /privacidade
   useEffect(() => {
     const {

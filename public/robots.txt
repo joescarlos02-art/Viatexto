@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin
+Disallow: /apresentacao
 
-Sitemap: https://viatexto.app.br/sitemap.xml
+Sitemap: https://viatexto.com/sitemap.xml
